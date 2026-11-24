@@ -45,9 +45,11 @@ describe('sampleData', () => {
   const now = new Date(2026, 10, 5, 12);
   const sample = sampleData(['evening-habit', 'morning-habit'], now);
 
-  it('makes thirty staged nights with heart rate', () => {
-    const nights = toNights(sample.segments);
+  it('makes thirty staged nights with heart rate, and some naps', () => {
+    const all = toNights(sample.segments);
+    const nights = all.filter((n) => n.kind === 'night');
     expect(nights).toHaveLength(30);
+    expect(all.length).toBeGreaterThan(30);
     expect(totals(nights[0]).deep).toBeGreaterThan(0);
     expect(sample.heart.length).toBeGreaterThan(30 * 30);
   });
@@ -66,5 +68,67 @@ describe('duration', () => {
   it('formats hours and minutes', () => {
     expect(duration(7.5 * H)).toBe('7h 30m');
     expect(duration(42 * 60 * 1000)).toBe('42m');
+  });
+});
+
+describe('corrections', () => {
+  const night = [seg('core', 0, 3), seg('deep', 3, 5), seg('rem', 5, 7)];
+  const id = String(at(0));
+
+  it('moves bedtime earlier, counting the extra time as asleep', () => {
+    const [n] = toNights(night, { [id]: { start: at(-1) } });
+    expect(n.start).toBe(at(-1));
+    expect(n.asleep).toBe(8 * H);
+    expect(n.edited).toBe(true);
+  });
+
+  it('moves wake-up earlier, trimming the end', () => {
+    const [n] = toNights(night, { [id]: { end: at(6) } });
+    expect(n.end).toBe(at(6));
+    expect(n.asleep).toBe(6 * H);
+  });
+
+  it('marks a stretch awake', () => {
+    const [n] = toNights(night, { [id]: { awake: [[at(2), at(4)]] } });
+    expect(n.asleep).toBe(5 * H);
+    expect(totals(n).awake).toBe(2 * H);
+  });
+
+  it('merges a night split by a long waking', () => {
+    const split = [seg('core', 0, 2), seg('core', 6, 9)];
+    expect(toNights(split)).toHaveLength(2);
+    const [n] = toNights(split, { [String(at(0))]: { merge: true } });
+    expect(toNights(split, { [String(at(0))]: { merge: true } })).toHaveLength(1);
+    expect(n.asleep).toBe(5 * H);
+  });
+
+  it('splits one session in two', () => {
+    const parts = toNights(night, { [id]: { split: [at(4)] } });
+    expect(parts.map((p) => p.asleep)).toEqual([3 * H, 4 * H]);
+    expect(parts[0].id).toBe(`${id}@${at(4)}`);
+  });
+
+  it('is undone by removing the correction', () => {
+    expect(toNights(night, {})[0]).toEqual(toNights(night)[0]);
+    expect(toNights(night)[0].edited).toBe(false);
+  });
+});
+
+describe('naps', () => {
+  const local = (h: number) => new Date(2026, 10, 4, h).getTime();
+  const napAt = (h: number, minutes: number): Segment => ({ stage: 'core', start: local(h), end: local(h) + minutes * 60000, source: 'watch' });
+
+  it('treats short daytime sleep as a nap', () => {
+    expect(toNights([napAt(14, 30)])[0].kind).toBe('nap');
+    expect(toNights([napAt(23, 7 * 60)])[0].kind).toBe('night');
+  });
+
+  it('can be overridden', () => {
+    const id = String(local(14));
+    expect(toNights([napAt(14, 30)], { [id]: { kind: 'night' } })[0].kind).toBe('night');
+  });
+
+  it('keeps the source name', () => {
+    expect(toNights([napAt(14, 30)])[0].source).toBe('watch');
   });
 });

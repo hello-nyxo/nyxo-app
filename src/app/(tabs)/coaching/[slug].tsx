@@ -79,11 +79,11 @@ function QuizCard({ lesson: l }: { lesson: Lesson }) {
   return (
     <Link href={`/coaching/quiz/${l.slug}`} asChild>
       <Pressable className="flex-row items-center gap-4 rounded-[28px] bg-brand p-5 active:opacity-80" style={{ borderCurve: 'continuous' }}>
-        <SymbolView name={{ ios: 'checklist', android: 'quiz' }} size={24} tintColor={color.ink} />
-        <Text className="flex-1 font-title text-[18px] text-ink">
+        <SymbolView name={{ ios: 'checklist', android: 'quiz' }} size={24} tintColor={color.onBrand} />
+        <Text className="flex-1 font-title text-[18px] text-on-brand">
           {score === undefined ? 'Quiz' : (result(l.quiz!, score)?.title ?? 'Quiz')}
         </Text>
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right' }} size={14} weight="semibold" tintColor={color.ink2} />
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right' }} size={14} weight="semibold" tintColor={color.onBrand} />
       </Pressable>
     </Link>
   );

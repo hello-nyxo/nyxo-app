@@ -4,10 +4,13 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { habit as findHabit, habits, image, lessons, weeks } from '@/coaching';
+import { lessonFor } from '@/coaching/focus';
 import { startHabit, useProgress } from '@/coaching/progress';
+import { passed } from '@/coaching/quiz';
 import { activeDays, streak } from '@/coaching/stats';
 import { compareHabit } from '@/health/insights';
 import { useHealth } from '@/health/use-health';
+import { useOnboarding } from '@/onboarding';
 import { Group, Heading, PhotoCard } from '@/ui/cards';
 import { byPeriod, HabitCard, PeriodIcon } from '@/ui/habits';
 import { Ring } from '@/ui/ring';
@@ -19,12 +22,10 @@ export default function CoachingScreen() {
   const { nights } = useHealth();
   const { read } = progress;
 
-  // Continue after the furthest lesson read; fall back to anything unread.
-  const furthest = lessons.findLastIndex((l) => read[l.slug]);
-  const unread = (l: (typeof lessons)[number]) => !read[l.slug];
-  const next = lessons.slice(furthest + 1).find(unread) ?? lessons.find(unread);
+  // The same pick as Today's: what your goals ask for, weighed with what your nights show.
+  const next = lessonFor(useOnboarding().goals, nights, read);
   const readCount = lessons.filter((l) => read[l.slug]).length;
-  const passed = lessons.filter((l) => l.quiz && progress.quiz[l.slug] !== undefined && progress.quiz[l.slug] <= 33).length;
+  const passedCount = lessons.filter((l) => l.quiz && passed(progress.quiz[l.slug])).length;
   const tracked = byPeriod(Object.keys(progress.habits).flatMap((slug) => findHabit(slug) ?? []));
   // Before any habit: offer the habits from lessons already read, then the first ones in the program.
   const offer = [...new Set([...habits.filter((h) => read[h.lesson]), ...habits])].slice(0, 3);
@@ -38,13 +39,13 @@ export default function CoachingScreen() {
         <View className="flex-1 gap-3">
           <Stat icon="streak" value={streak(activeDays(progress))} unit="days" tint={color.wake} />
           <Stat icon="lessons" value={`${readCount}/${lessons.length}`} unit="lessons" tint={color.brandLight} />
-          <Stat icon="quiz" value={passed} unit="quizzes" tint={color.mint} />
+          <Stat icon="quiz" value={passedCount} unit="quizzes" tint={color.mint} />
         </View>
       </View>
 
-      {next && readCount > 0 ? (
+      {next ? (
         <View className="gap-3">
-          <Heading>Up next</Heading>
+          <Heading>For you</Heading>
           <PhotoCard href={`/coaching/${next.slug}`} cover={next.cover} title={next.title} ratio={16 / 11} large />
         </View>
       ) : null}
@@ -66,7 +67,7 @@ export default function CoachingScreen() {
                   </Pressable>
                 </Link>
                 <Pressable onPress={() => startHabit(h.slug)} hitSlop={10} className="rounded-full bg-brand px-3.5 py-1.5 active:opacity-70">
-                  <Text className="font-title text-[14px] text-ink">Start</Text>
+                  <Text className="font-title text-[14px] text-on-brand">Start</Text>
                 </Pressable>
               </View>
             ))}

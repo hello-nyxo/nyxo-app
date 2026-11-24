@@ -8,15 +8,17 @@ import { today } from '@/lib/days';
  * - read: lesson slug -> day it was read to the end
  * - quiz: lesson slug -> last score (0 best, 100 worst)
  * - habits: habit slug -> day it was started and the days it was done
+ * - tags: tag key -> days it was tagged (things Health doesn't record, like a late meal)
  */
 export type Progress = {
   read: Readonly<Record<string, string>>;
   quiz: Readonly<Record<string, number>>;
   habits: Readonly<Record<string, { since: string; done: readonly string[] }>>;
+  tags: Readonly<Record<string, readonly string[]>>;
 };
 
 const KEY = 'coaching.v2';
-let progress: Progress = { read: {}, quiz: {}, habits: {}, ...JSON.parse(Storage.getItemSync(KEY) ?? '{}') };
+let progress: Progress = { read: {}, quiz: {}, habits: {}, tags: {}, ...JSON.parse(Storage.getItemSync(KEY) ?? '{}') };
 const listeners = new Set<() => void>();
 
 function save(next: Progress) {
@@ -50,12 +52,20 @@ export function toggleHabit(slug: string, day = today()) {
   save({ ...progress, habits: { ...progress.habits, [slug]: { ...h, done } } });
 }
 
+/** Tags a day, or untags it. */
+export function toggleTag(key: string, day = today()) {
+  const days = progress.tags[key] ?? [];
+  const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort();
+  save({ ...progress, tags: { ...progress.tags, [key]: next } });
+}
+
 /** Development builds only: merges sample history into the stored progress. */
 export function addSampleProgress(sample: Partial<Progress>) {
   save({
     read: { ...progress.read, ...sample.read },
     quiz: { ...progress.quiz, ...sample.quiz },
     habits: { ...progress.habits, ...sample.habits },
+    tags: { ...progress.tags, ...sample.tags },
   });
 }
 

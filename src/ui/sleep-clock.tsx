@@ -1,15 +1,20 @@
+import { useEffect } from 'react';
 import { Text, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
+import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Defs, G, Line, Mask, Path, Text as SvgText } from 'react-native-svg';
 
-import { duration, time, type Night } from '@/health/night';
+import { duration, time, twelveHour, type Night } from '@/health/night';
+import { wall } from '@/lib/zone';
+import { useSettings } from '@/settings';
 
 import { color, font, stageColor } from './theme';
 
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-/** Angle in degrees for a time of day, midnight at the top. */
-function angle(ms: number) {
-  const d = new Date(ms);
-  return ((d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60) / (24 * 60)) * 360;
+/** Angle in degrees for a time of day: midnight (or noon and midnight, on 12 hours) at the top. */
+function angle(ms: number, offset: number, hours: 12 | 24) {
+  const d = wall(ms, offset);
+  return (((d.getHours() % hours) * 60 + d.getMinutes() + d.getSeconds() / 60) / (hours * 60)) * 360;
 }
 
 function point(c: number, r: number, deg: number) {
@@ -25,49 +30,112 @@ function arc(c: number, r: number, from: number, to: number) {
 }
 
 /**
- * The night on a 24-hour dial: stage-colored arc, bedtime in mint, wake-up in warm.
- * `bare` drops the ticks and the numbers in the middle, for small sizes.
+ * The night on a clock face, 12 or 24 hours as set in Profile: the stage-coloured arc sweeps
+ * round from bedtime (mint) to wake-up (warm) when it appears. `bare` drops the numbers and
+ * the text in the middle, for small sizes.
  */
 export function SleepClock({ night, size, bare }: { night: Night; size: number; bare?: boolean }) {
-  const RING = bare ? Math.max(8, size * 0.11) : 22;
+  const { clock } = useSettings();
+  const hours = clock === '12' ? 12 : clock === '24' ? 24 : twelveHour() ? 12 : 24;
+  const RING = bare ? Math.max(8, size * 0.12) : 22;
   const c = size / 2;
   const r = c - RING / 2 - 2;
-  const start = point(c, r, angle(night.start));
-  const end = point(c, r, angle(night.end));
+  const from = angle(night.start, night.offset, hours);
+  const to = angle(night.end, night.offset, hours);
+  const sweep = (to - from + 360) % 360;
+  const start = point(c, r, from);
+  const end = point(c, r, to);
+
+  // The sweep: a mask drawn round the dial from bedtime, uncovering the night as it goes.
+  const length = 2 * Math.PI * r;
+  const drawn = (length * sweep) / 360;
+  const progress = useSharedValue(0);
+  useEffect(() => {
+    progress.value = 0;
+    progress.value = withDelay(120, withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
+  }, [night.id, hours, progress]);
+  const reveal = useAnimatedProps(() => ({ strokeDashoffset: drawn * (1 - progress.value) }));
+  const wake = useAnimatedProps(() => ({ opacity: progress.value > 0.97 ? 1 : 0 }));
+
+  const ticks = bare ? (hours === 12 ? [0, 3, 6, 9] : [0, 6, 12, 18]) : Array.from({ length: hours }, (_, h) => h);
+  const major = (h: number) => h % (hours === 12 ? 3 : 6) === 0;
+  const id = `sweep-${night.id}-${size}`;
 
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
-        <Circle cx={c} cy={c} r={r} stroke={color.surface} strokeWidth={RING} fill="none" />
-        {bare ? null : Array.from({ length: 24 }, (_, h) => {
-          const a = point(c, r - RING / 2 - 8, h * 15);
-          const b = point(c, r - RING / 2 - (h % 6 ? 12 : 16), h * 15);
-          return <Line key={h} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={h % 6 ? color.ink3 : color.ink2} strokeWidth={h % 6 ? 1 : 2} strokeLinecap="round" />;
-        })}
-        {bare ? null : [0, 6, 12, 18].map((h) => {
-          const p = point(c, r - RING / 2 - 30, h * 15);
+        <Defs>
+          {/* The whole dial, in its own units: by default a mask only covers the arcs' outline, clipping their stroke. */}
+          <Mask id={id} maskUnits="userSpaceOnUse" x={0} y={0} width={size} height={size}>
+            <AnimatedCircle
+              cx={c}
+              cy={c}
+              r={r}
+              stroke="#fff"
+              strokeWidth={RING + 4}
+              fill="none"
+              strokeDasharray={`${drawn} ${length}`}
+              transform={`rotate(${from - 90} ${c} ${c})`}
+              animatedProps={reveal}
+            />
+          </Mask>
+        </Defs>
+        <Circle cx={c} cy={c} r={r} stroke={color.raised} strokeWidth={RING} fill="none" />
+        {ticks.map((h) => {
+          const deg = (h / hours) * 360;
+          const inner = r - RING / 2 - (bare ? 3 : 8);
+          const p1 = point(c, inner, deg);
+          const p2 = point(c, bare ? inner - 4 : r - RING / 2 - (major(h) ? 16 : 12), deg);
           return (
-            <SvgText key={h} x={p.x} y={p.y + 4} fill={color.ink3} fontSize={12} fontFamily={font.strong} textAnchor="middle">
-              {String(h).padStart(2, '0')}
-            </SvgText>
+            <Line
+              key={h}
+              x1={p1.x}
+              y1={p1.y}
+              x2={p2.x}
+              y2={p2.y}
+              stroke={major(h) ? color.ink2 : color.ink3}
+              strokeWidth={major(h) ? 2 : 1}
+              strokeLinecap="round"
+            />
           );
         })}
-        <G>
+        {bare
+          ? null
+          : // Small dials label only top and bottom, so the side labels don't crowd the duration.
+            ticks.filter((h) => major(h) && (size >= 300 || h % (hours / 2) === 0)).map((h) => {
+              const p = point(c, r - RING / 2 - 30, (h / hours) * 360);
+              const label = hours === 12 ? String(h || 12) : String(h).padStart(2, '0');
+              return (
+                <SvgText key={h} x={p.x} y={p.y + 4} fill={color.ink3} fontSize={12} fontFamily={font.strong} textAnchor="middle">
+                  {label}
+                </SvgText>
+              );
+            })}
+        <G mask={`url(#${id})`}>
           {night.segments.map((s, i) => (
-            <Path key={i} d={arc(c, r, angle(s.start), angle(s.end))} stroke={stageColor[s.stage]} strokeWidth={RING} fill="none" />
+            <Path
+              key={i}
+              d={arc(c, r, angle(s.start, night.offset, hours), angle(s.end, night.offset, hours))}
+              stroke={stageColor[s.stage]}
+              strokeWidth={RING}
+              fill="none"
+            />
           ))}
         </G>
-        <Circle cx={start.x} cy={start.y} r={RING * 0.36} fill={color.mint} stroke={color.night} strokeWidth={RING * 0.14} />
-        <Circle cx={end.x} cy={end.y} r={RING * 0.36} fill={color.wake} stroke={color.night} strokeWidth={RING * 0.14} />
+        <Circle cx={start.x} cy={start.y} r={RING * 0.36} fill={color.mint} stroke={color.surface} strokeWidth={RING * 0.14} />
+        <AnimatedCircle cx={end.x} cy={end.y} r={RING * 0.36} fill={color.wake} stroke={color.surface} strokeWidth={RING * 0.14} animatedProps={wake} />
       </Svg>
-      {bare ? null : <View className="absolute inset-0 items-center justify-center gap-1">
-        <Text className="font-display text-[52px] leading-[60px] text-ink tabular-nums" selectable>
-          {duration(night.asleep)}
-        </Text>
-        <Text className="font-ui text-[15px] text-ink-2 tabular-nums" selectable>
-          {time(night.start)} – {time(night.end)}
-        </Text>
-      </View>}
+      {bare ? null : (
+        <View className="absolute inset-0 items-center justify-center gap-1">
+          {/* Sized to the dial so it clears the hour labels at any size. */}
+          <Text className="font-display text-ink tabular-nums" style={{ fontSize: size * 0.15, lineHeight: size * 0.175 }} selectable>
+            {duration(night.asleep)}
+          </Text>
+          <Text className="font-ui text-ink-2 tabular-nums" style={{ fontSize: Math.max(13, size * 0.046) }} selectable>
+            {time(night.start, night.offset)} – {time(night.end, night.offset)}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

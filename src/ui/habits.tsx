@@ -70,10 +70,13 @@ export function HabitCard({ habit, record, comparison }: { habit: Habit; record:
         <View className="flex-row items-end justify-between">
           <Waffle done={record.done} since={record.since} weeks={4} tint={periodColor[habit.period]} cell={13} />
           <View className="items-end gap-2">
-            <View className="flex-row items-center gap-1">
-              <SymbolView name={{ ios: 'flame.fill', android: 'local_fire_department' }} size={15} tintColor={color.wake} />
-              <Text className="font-display text-[20px] text-ink tabular-nums">{days}</Text>
-            </View>
+            {/* No streak is no news: a zero would only scold. */}
+            {days ? (
+              <View className="flex-row items-center gap-1">
+                <SymbolView name={{ ios: 'flame.fill', android: 'local_fire_department' }} size={15} tintColor={color.wake} />
+                <Text className="font-display text-[20px] text-ink tabular-nums">{days}</Text>
+              </View>
+            ) : null}
             {comparison ? <Delta comparison={comparison} /> : null}
           </View>
         </View>

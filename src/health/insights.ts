@@ -1,6 +1,7 @@
 // How days that differ (a habit done, more steps) line up with the nights after them.
 // These are plain comparisons of averages, not causal claims.
 import { bedDay, type Night } from './night';
+import type { Day } from './types';
 
 export type Summary = { nights: number; asleep: number; hr?: number; hrv?: number };
 export type Comparison = { with: Summary; without: Summary };
@@ -34,6 +35,37 @@ export function compareHabit(nights: Night[], habit: { since: string; done: read
     nights.filter((n) => bedDay(n) >= habit.since),
     (day) => done.has(day),
   );
+}
+
+/**
+ * Something Health records about a day, as a yes/no for comparing nights.
+ * `logged` signals (caffeine, alcohol, workouts, mindfulness) count a day without an entry as "no",
+ * once anything was logged in the period; `measured` ones (daylight) skip days without a reading.
+ */
+export type Signal = { key: SignalKey; read: (day: Day) => number | undefined; threshold: number; kind: 'logged' | 'measured' };
+export type SignalKey = 'caffeineLate' | 'alcohol' | 'workout' | 'mindful' | 'daylight';
+
+export const SIGNALS: Signal[] = [
+  { key: 'caffeineLate', read: (d) => d.caffeineLate, threshold: 1, kind: 'logged' },
+  { key: 'alcohol', read: (d) => d.alcohol, threshold: 1, kind: 'logged' },
+  { key: 'workout', read: (d) => d.workout, threshold: 20, kind: 'logged' },
+  { key: 'mindful', read: (d) => d.mindful, threshold: 1, kind: 'logged' },
+  { key: 'daylight', read: (d) => d.daylight, threshold: 30, kind: 'measured' },
+];
+
+/** Nights after days with a signal vs. days without it. */
+export function compareSignal(nights: Night[], days: readonly Day[], signal: Signal) {
+  const byDay = new Map(days.map((d) => [d.day, signal.read(d)]));
+  const inRange = nights.filter((n) => byDay.get(bedDay(n)) !== undefined);
+  if (!inRange.length) return undefined;
+  const counted = signal.kind === 'measured' ? inRange : nights.filter((n) => bedDay(n) >= bedDay(inRange[inRange.length - 1]));
+  return compare(counted, (day) => (byDay.get(day) ?? 0) >= signal.threshold);
+}
+
+/** Nights after days with a tag vs. without, counted from the first day it was used. */
+export function compareTag(nights: Night[], days: readonly string[]) {
+  if (!days.length) return undefined;
+  return compareHabit(nights, { since: [...days].sort()[0], done: days });
 }
 
 /** Nights after more active days (at or above the median step count) vs. less active days. */

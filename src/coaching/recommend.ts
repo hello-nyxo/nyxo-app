@@ -1,4 +1,5 @@
 import type { Night } from '@/health/night';
+import { wall } from '@/lib/zone';
 
 import type { Lesson, Metric } from '.';
 
@@ -6,19 +7,19 @@ const H = 3600 * 1000;
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
 // Hours past 18:00 keep bedtimes on one continuous scale across midnight.
-const clock = (ms: number) => {
-  const d = new Date(ms);
+const clock = (ms: number, offset: number) => {
+  const d = wall(ms, offset);
   return ((d.getHours() * 60 + d.getMinutes() - 18 * 60 + 24 * 60) % (24 * 60)) / 60;
 };
-const weekend = (n: Night) => [0, 6].includes(new Date(n.end).getDay());
+const weekend = (n: Night) => [0, 6].includes(wall(n.end, n.offset).getDay());
 
 /** The four sleep metrics the coaching program targets, over the last two weeks. */
 export function metrics(nights: Night[]) {
   const recent = nights.slice(0, 14);
   if (!recent.length) return undefined;
-  const bedtimes = recent.map((n) => clock(n.start));
+  const bedtimes = recent.map((n) => clock(n.start, n.offset));
   const mean = avg(bedtimes);
-  const midpoint = (n: Night) => clock((n.start + n.end) / 2);
+  const midpoint = (n: Night) => clock((n.start + n.end) / 2, n.offset);
   const off = recent.filter(weekend);
   const on = recent.filter((n) => !weekend(n));
   return {

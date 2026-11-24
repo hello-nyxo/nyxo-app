@@ -7,7 +7,7 @@ import { color } from './theme';
 /**
  * Habit days as a calendar grid, Monday first, newest week last.
  * `rows`: one row per week (compact cards). `columns`: one column per week (wide history).
- * Filled = done, dim = missed, faint = before the habit started, outlined = today, empty = future.
+ * Filled = done, dim = missed, a faint outline = before the habit started, outlined = today, empty = future.
  */
 export function Waffle({
   done,
@@ -41,9 +41,10 @@ export function Waffle({
           height: cell,
           borderRadius: cell / 4,
           borderCurve: 'continuous',
-          backgroundColor: day > now ? 'transparent' : set.has(day) ? tint : before ? color.night : color.raised,
-          borderWidth: day === now && !set.has(day) ? 1.5 : 0,
-          borderColor: tint,
+          backgroundColor: day > now || (before && !set.has(day)) ? 'transparent' : set.has(day) ? tint : color.raised,
+          // Before the start the grid is only sketched in, so a new habit doesn't read as weeks missed.
+          borderWidth: day === now && !set.has(day) ? 1.5 : before && !set.has(day) ? 1 : 0,
+          borderColor: day === now ? tint : color.line,
         }}
       />
     );

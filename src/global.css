@@ -3,37 +3,42 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
-/* 1rem = 16pt, as in Tailwind. Nyxo has one look: night. Colors mirror src/ui/theme.ts. */
+/* 1rem = 16pt, as in Tailwind. Nyxo has one look: night, in monochrome. Colors mirror src/ui/theme.ts. */
 :root {
   font-size: 16px;
 }
 
 @layer theme {
   @theme {
-    --color-night: #0b0820;
-    --color-surface: #161230;
-    --color-raised: #221b45;
+    /* Monochrome: neutral near-black, white the only accent. Hierarchy comes from lightness. */
+    --color-night: #0a0a0b;
+    --color-surface: #161618;
+    --color-raised: #242427;
     --color-line: rgb(255 255 255 / 0.08);
-    --color-ink: #f3f1ff;
-    --color-ink-2: rgb(243 241 255 / 0.64);
-    --color-ink-3: rgb(243 241 255 / 0.4);
-    --color-brand: #4a5aef;
-    --color-brand-light: #8c97ff;
-    --color-mint: #4aefd5;
-    --color-wake: #dd956e;
+    --color-ink: #f5f5f7;
+    --color-ink-2: rgb(245 245 247 / 0.62);
+    --color-ink-3: rgb(245 245 247 / 0.38);
+    /* Filled accents (primary buttons, earned badges) and what sits on them */
+    --color-brand: #f5f5f7;
+    --color-on-brand: #0a0a0b;
+    /* Accent text and icons */
+    --color-brand-light: #ffffff;
+    /* Bedtime and wake-up: light and dimmer */
+    --color-mint: #ffffff;
+    --color-wake: #8e8e93;
 
-    /* Sleep stages */
-    --color-awake: #dd956e;
-    --color-rem: #5fc8f5;
-    --color-core: #6f7dff;
-    --color-deep: #3b35c9;
-    --color-asleep: #6f7dff;
-    --color-in-bed: #463f78;
+    /* Sleep stages, lightest for the deepest sleep */
+    --color-awake: #5a5a5f;
+    --color-rem: #c7c7cc;
+    --color-core: #8e8e93;
+    --color-deep: #ffffff;
+    --color-asleep: #8e8e93;
+    --color-in-bed: #3a3a3d;
 
     /* Habit periods */
-    --color-morning: #f5a623;
-    --color-afternoon: #4a9aef;
-    --color-evening: #7c5cfc;
+    --color-morning: #ffffff;
+    --color-afternoon: #c7c7cc;
+    --color-evening: #8e8e93;
 
     /* Plus Jakarta Sans for the interface, Source Serif 4 for reading */
     --font-ui: PlusJakartaSans-Medium;

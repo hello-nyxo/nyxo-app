@@ -7,7 +7,7 @@ import type { Night } from '@/health/night';
 const H = 3600 * 1000;
 const night = (day: number, bedHour: number, hours: number): Night => {
   const start = new Date(2026, 10, day, bedHour, 0).getTime();
-  return { id: String(start), start, end: start + hours * H, asleep: hours * H * 0.95, segments: [] };
+  return { id: String(start), kind: 'night', source: 'test', offset: -new Date(start).getTimezoneOffset(), edited: false, start, end: start + hours * H, asleep: hours * H * 0.95, segments: [] };
 };
 
 describe('content', () => {

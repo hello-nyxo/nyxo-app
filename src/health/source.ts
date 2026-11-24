@@ -9,6 +9,8 @@ const source: HealthSource = {
   days: async () => [],
   heart: async () => undefined,
   heartSamples: async () => [],
+  vitals: async () => ({}),
+  manage: () => {},
   write: async () => {},
 };
 

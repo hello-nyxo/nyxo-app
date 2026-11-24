@@ -10,7 +10,8 @@ export async function addSampleData() {
   // An evening habit drives the effect; a morning one adds noise.
   const evening = habits.find((h) => h.period === 'evening')!;
   const morning = habits.find((h) => h.period === 'morning')!;
-  const sample = sampleData([evening.slug, morning.slug]);
+  // Four months, so the 90-day and year ranges in Trends have something to show.
+  const sample = sampleData([evening.slug, morning.slug], new Date(), 120);
   await writeSample(sample);
 
   const start = addDays(today(), -30);
@@ -19,5 +20,6 @@ export async function addSampleData() {
     read,
     quiz: { [lessons[1].slug]: 0, [lessons[2].slug]: 33 },
     habits: Object.fromEntries(Object.entries(sample.habits).map(([slug, done]) => [slug, { since: start, done }])),
+    tags: sample.tags,
   });
 }

@@ -45,22 +45,36 @@ Leave behind: Montserrat, grey `#F1F1F1` with 5 px radii, uppercase buttons, Str
 
 ## Screens
 
+Every tab's header has your avatar, ringed by progress to the next sleep level. It opens Profile.
+
+Launch: the native splash (night, icon, wordmark, byline; `assets/bootsplash/splash.json`, rendered by `npm run splash`, applied by `plugins/with-bootsplash.ts`) holds until Health has answered, so Today's first frame is the real one.
+
 **Today** (tab): what to do now.
-1. Last night: duration, bedtime to wake-up, a small sleep clock, and heart rate, HRV and steps as icon + number. Opens the night.
-2. Habits: today's checklist with the overall streak; before any habit, three suggestions with Start.
+0. Jet lag, only after a flight (the device is 2+ hours from the zone you've been sleeping in): the shift, day N of the days the body clock needs (about an hour a day east, an hour and a half west) as a segmented bar, then tonight's bedtime and wake-up and today's light and no-light windows in local time. Opens the internal clock lesson. Model in `src/health/jetlag.ts`.
+1. Last night: duration, bedtime to wake-up, a small sleep clock, the night as a hypnogram strip, and heart rate, HRV and steps as icon + number, with the points it earned. Opens the night. Vitals far from your normal show under it (nothing when all is usual); today's naps sit under it as one row each.
+2. Habits: today's checklist with the overall streak; before any habit, three suggestions with Start. Below it, one-tap tags for what Health can't see (late meal, screens in bed, stressful day).
 3. For you: one lesson picked by `weights` against the weakest metric (`src/coaching/recommend.ts`).
 
 Before access: the Falling Asleep moon cover with one Connect button.
 
 **Trends** (tab): how it's going and why.
-1. Average sleep this week, change from last week, 30 nights as bars (5–9 h scale, 8 h line).
-2. Schedule: bedtime (mint) to wake-up (warm) for 14 nights.
+0. Range: 30 days (each night), 90 days (weekly averages), a year (monthly), as a native segmented control.
+1. Average sleep over the range and its change from the range before, as bars (5–9 h scale, widened to fit the data; 8 h line).
+2. Schedule: bedtime (mint) to wake-up (warm) for 14 nights, with your bedtime window (from your chronotype) as a mint band and its row below.
 3. Heart: nightly heart rate and HRV lines.
 4. Activity: sleep after active days (at or above median steps) vs. less active days.
-5. Habits: sleep with vs. without each tracked habit, with heart rate and HRV differences.
+5. What changes your sleep: habits, tags and Health signals (late caffeine, alcohol, workouts, mindful minutes, daylight), one row each, sorted by effect.
 6. Coaching focus: the four program metrics with a status dot.
 
-**Night**: full sleep clock, heart / HRV / resting / steps, stage lanes, heart-rate curve.
+**Night**: full sleep clock, heart / HRV / resting / steps, the source (and "Nap", "Edited"), the hypnogram (stages on four levels joined where you moved between them, totals beside each), vitals against your normal, heart-rate curve. Edit in the header.
+
+**Sleep clock**: the night on a 12- or 24-hour face (Profile → Your clock; Automatic follows the phone), the stage-coloured arc sweeping round from bedtime when it appears.
+
+**Profile** (sheet): photo and name (on device, `src/profile.ts`); sleep level as phases of the moon with points to the next, the 7-hour streak, badges (`src/coaching/game.ts`: points only ever earned, never lost); how points are earned; data sources (each app or device that wrote sleep, nights used, stages or not, which wins, Open Health); your clock (12/24 hours, chronotype, bedtime window, when a new day starts); the doctor's report (PDF of 30 or 90 days, `src/health/report.ts`); privacy.
+
+**Explain** (sheet): every number opens it. The value that was tapped (one night or an average), your normal as 30 dots with the middle half shaded, one sentence, the lesson. Vitals (breathing rate, blood oxygen, wrist temperature as change from your usual night, breathing disturbances) and the bedtime window explain the same way.
+
+**Edit** (sheet): bedtime and wake-up in both directions, awake stretches, nap or night, join with the next session, split, back to recorded. Corrections live on device (`src/health/corrections.ts`) and never change Health.
 
 **Coaching** (tab): progress and the program.
 1. Progress: ring for lessons read, streak, lessons, quizzes passed.
@@ -75,13 +89,20 @@ Before access: the Falling Asleep moon cover with one Connect button.
 
 **Quiz**: one question per screen, haptic on answer, scored result from Contentful.
 
+## Inspecting charts
+
+Every chart scrubs (`src/ui/scrub.tsx`): drag sideways to pick a night or a moment, with a selection haptic per step; let go to return to the summary. The chart's headline number becomes the picked value and a date or time appears beside it. Vertical drags still scroll the page. Tapping a night in the sleep or schedule chart opens it. The heart rate and HRV tiles share one cursor so the same night reads across both. The night screen turns off iOS's full-screen back swipe so scrubbing doesn't navigate back; the edge swipe still works.
+
 ## Correlations
 
-`src/health/insights.ts` compares averages of nights after days with something (a habit done, more steps) against nights after days without it. A night belongs to the evening it started (`bedDay`). Comparisons need 3+ nights on each side; differences under 10 minutes show in gray. These are associations shown plainly, never causal claims in copy.
+`src/health/insights.ts` compares averages of nights after days with something (a habit done, more steps) against nights after days without it. A night belongs to the evening it started (`bedDay`). Comparisons need 3+ nights on each side; differences under 10 minutes show in gray. Habits come from coaching, tags from Today, signals from Health (`SIGNALS` in `insights.ts`). Naps are kept out of every comparison. These are associations shown plainly, never causal claims in copy.
 
 ## Rules
 
 - No taglines or helper text. Content (lesson titles, week intros, author credentials) is not copy.
 - One accent per screen. Photos carry the color.
 - Native controls and navigation (`@expo/ui`, Expo Router stacks, NativeTabs); custom drawing only for charts, rings, waffles and the clock.
-- Numbers carry the meaning: an icon and a unit instead of a label.
+- Numbers carry the meaning: an icon and a unit instead of a label. Any number can be tapped to explain it.
+- Times follow the 12/24-hour setting (`time()` in `night.ts`, set from `src/settings.ts`; Automatic matches the native pickers). Changing it remounts the tabs, because the React Compiler memoizes formatted times.
+- Gamification rewards, never punishes: no lost points, no broken-streak alarms, no red.
+- A night's times and days read in the zone it was slept in (`Night.offset`, from HealthKit's `HKTimeZone` or Health Connect's zone offset), so travel never looks like a 3 AM bedtime. Plans for today read in the device's zone.

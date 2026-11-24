@@ -1,0 +1,32 @@
+{
+  "$comment": "Single source for the native splash. Read by plugins/with-bootsplash.ts (background colours, brand box) and scripts/generate-bootsplash.mjs (wordmark colours, rendering). Change a value here, run `npm run splash`, then prebuild. Nyxo is night-only, so light and dark match.",
+  "wordmark": "Nyxo",
+  "fontSize": 26,
+  "letterSpacing": -0.3,
+  "brand": {
+    "width": 200,
+    "height": 80,
+    "bottom": 60
+  },
+  "light": {
+    "background": "#0A0A0B",
+    "wordmark": "#F5F5F7",
+    "byline": "#8E8E93"
+  },
+  "dark": {
+    "background": "#0A0A0B",
+    "wordmark": "#F5F5F7",
+    "byline": "#8E8E93"
+  },
+  "icon": {
+    "source": "assets/images/icon.png",
+    "size": 30,
+    "gap": 9,
+    "cornerRadius": 0.225
+  },
+  "byline": {
+    "text": "By Perttu Lähteenlahti",
+    "fontSize": 12,
+    "gap": 10
+  }
+}

@@ -24,16 +24,17 @@ Health data needs a development build, not Expo Go. In a development build, Toda
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Jest |
+| `npm run splash` | Render the splash wordmark from `assets/bootsplash/splash.json` |
 | `npm run sync-content` | Pull coaching content from Contentful (needs `CONTENTFUL_SPACE_ID`, `CONTENTFUL_ACCESS_TOKEN`) |
 
 ## Layout
 
 ```
-src/app/         Screens (Expo Router): (today)/ is "/", trends/, coaching/
-src/health/      night.ts (model), insights.ts (correlations), sample-data.ts, source.<platform>.ts (health stores), use-health.ts
+src/app/         Screens (Expo Router): (tabs)/ holds (today)/ ("/"), trends/, coaching/; explain/, edit/ and profile are sheets
+src/health/      night.ts (model), corrections.ts, insights.ts (correlations), explain.ts, jetlag.ts, history.ts, vitals.ts, chronotype.ts, sources.ts, report.ts, sample-data.ts, source.<platform>.ts (health stores), use-health.ts
 src/coaching/    content.json + images.ts (generated), progress.ts, stats.ts, quiz.ts, recommend.ts
-src/lib/days.ts  Local day keys
-src/ui/          Shared views: cover, cards, charts, comparison, habits, waffle, ring, sleep clock, stages, prose, parallax
+src/lib/         days.ts (local day keys), zone.ts (UTC offsets, wall clocks)
+src/ui/          Shared views: cover, cards, charts, scrub, comparison, effects, habits, waffle, ring, sleep clock, stages, time field, prose, parallax
 src/global.css   Design tokens for NativeWind (see DESIGN.md)
 assets/coaching/ Contentful images (generated)
 ```

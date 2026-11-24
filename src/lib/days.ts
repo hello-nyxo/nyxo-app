@@ -5,7 +5,16 @@ export function dayKey(date: Date | number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export const today = (now = new Date()) => dayKey(now);
+/**
+ * The hour the day turns over, set from your chronotype (the middle of your usual sleep), so a
+ * night owl ticking habits at 1 AM is still on the day they belong to. Midnight until known.
+ */
+let dayStart = 0;
+export const setDayStart = (hours: number) => {
+  dayStart = hours;
+};
+
+export const today = (now = new Date()) => dayKey(now.getTime() - dayStart * 3600 * 1000);
 
 export function addDays(key: string, n: number) {
   const [y, m, d] = key.split('-').map(Number);

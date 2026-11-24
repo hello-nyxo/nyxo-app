@@ -3,29 +3,34 @@
 import type { Stage } from '@/health/night';
 
 export const color = {
-  night: '#0B0820',
-  surface: '#161230',
-  raised: '#221B45',
+  night: '#0A0A0B',
+  surface: '#161618',
+  raised: '#242427',
   line: 'rgba(255,255,255,0.08)',
-  ink: '#F3F1FF',
-  ink2: 'rgba(243,241,255,0.64)',
-  ink3: 'rgba(243,241,255,0.4)',
-  brand: '#4A5AEF',
-  brandLight: '#8C97FF',
-  mint: '#4AEFD5',
-  wake: '#DD956E',
+  ink: '#F5F5F7',
+  ink2: 'rgba(245,245,247,0.62)',
+  ink3: 'rgba(245,245,247,0.38)',
+  /** Filled accents (primary buttons, earned badges); put `onBrand` on them. */
+  brand: '#F5F5F7',
+  onBrand: '#0A0A0B',
+  /** Accent text and icons. */
+  brandLight: '#FFFFFF',
+  /** Bedtime, and wake-up. */
+  mint: '#FFFFFF',
+  wake: '#8E8E93',
 } as const;
 
+/** Lightest for the deepest sleep, so the restorative part of the night stands out. */
 export const stageColor: Record<Stage, string> = {
-  awake: '#DD956E',
-  rem: '#5FC8F5',
-  core: '#6F7DFF',
-  deep: '#3B35C9',
-  asleep: '#6F7DFF',
-  inBed: '#463F78',
+  awake: '#5A5A5F',
+  rem: '#C7C7CC',
+  core: '#8E8E93',
+  deep: '#FFFFFF',
+  asleep: '#8E8E93',
+  inBed: '#3A3A3D',
 };
 
-export const periodColor = { morning: '#F5A623', afternoon: '#4A9AEF', evening: '#7C5CFC' } as const;
+export const periodColor = { morning: '#FFFFFF', afternoon: '#C7C7CC', evening: '#8E8E93' } as const;
 
 export const font = {
   ui: 'PlusJakartaSans-Medium',

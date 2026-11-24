@@ -6,8 +6,12 @@ import {
   getSdkStatus,
   initialize,
   insertRecords,
+  openHealthConnectSettings,
   readRecords,
   requestPermission,
+  ExerciseType,
+  MealType,
+  MindfulnessSessionType,
   SdkAvailabilityStatus,
   SleepStageType,
   type Permission,
@@ -22,7 +26,33 @@ import type { Stage } from './night';
 import type { Sample } from './sample-data';
 import type { Access, Day, HealthSource } from './types';
 
-const RECORDS: RecordType[] = ['SleepSession', 'HeartRate', 'RestingHeartRate', 'HeartRateVariabilityRmssd', 'Steps', 'ActiveCaloriesBurned'];
+const RECORDS: RecordType[] = [
+  'SleepSession',
+  'HeartRate',
+  'RestingHeartRate',
+  'HeartRateVariabilityRmssd',
+  'Steps',
+  'ActiveCaloriesBurned',
+  'Nutrition',
+  'ExerciseSession',
+  'MindfulnessSession',
+  'RespiratoryRate',
+  'OxygenSaturation',
+  'SkinTemperature',
+];
+
+/** Friendly names for the apps that most often write sleep. */
+const APPS: Record<string, string> = {
+  'com.ouraring.oura': 'Oura',
+  'com.google.android.apps.fitness': 'Google Fit',
+  'com.google.android.apps.wellbeing': 'Digital Wellbeing',
+  'com.samsung.android.shealth': 'Samsung Health',
+  'com.fitbit.FitbitMobile': 'Fitbit',
+  'com.withings.wiscale2': 'Withings',
+  'com.garmin.android.apps.connectmobile': 'Garmin',
+  'com.whoop.android': 'Whoop',
+  'fi.nyxo.app': 'Sample',
+};
 // Write access exists only so development builds can add sample data.
 const permissions: Permission[] = RECORDS.flatMap((recordType) => [
   { accessType: 'read', recordType } as Permission,
@@ -69,6 +99,18 @@ async function access(): Promise<Access> {
   return sleep && !unasked ? 'granted' : 'needed';
 }
 
+/** Every record in a range: Health Connect pages results, and a year of data runs past one page. */
+async function readAll<T extends RecordType>(type: T, timeRangeFilter: Parameters<typeof readRecords<T>>[1]['timeRangeFilter']) {
+  const records: Awaited<ReturnType<typeof readRecords<T>>>['records'] = [];
+  let pageToken: string | undefined;
+  do {
+    const page = await readRecords(type, { timeRangeFilter, pageSize: 5000, pageToken });
+    records.push(...page.records);
+    pageToken = page.pageToken || undefined;
+  } while (pageToken);
+  return { records };
+}
+
 export default {
   name: 'Health Connect',
   access,
@@ -79,21 +121,28 @@ export default {
     return access();
   },
   async sleep(since) {
-    const { records } = await readRecords('SleepSession', { timeRangeFilter: after(since) });
+    const { records } = await readAll('SleepSession', after(since));
     return records.flatMap((r) => {
-      const source = r.metadata?.dataOrigin ?? 'unknown';
-      if (!r.stages?.length) return [{ stage: 'asleep' as const, start: ms(r.startTime), end: ms(r.endTime), source }];
-      return r.stages.map((s) => ({ stage: stages[s.stage] ?? 'asleep', start: ms(s.startTime), end: ms(s.endTime), source }));
+      const origin = r.metadata?.dataOrigin ?? 'Unknown';
+      const source = APPS[origin] ?? origin;
+      // Returned by the native module, though missing from its types.
+      const seconds = (r as { startZoneOffset?: { totalSeconds: number } }).startZoneOffset?.totalSeconds;
+      const offset = seconds === undefined ? undefined : Math.round(seconds / 60);
+      if (!r.stages?.length) return [{ stage: 'asleep' as const, start: ms(r.startTime), end: ms(r.endTime), source, offset }];
+      return r.stages.map((s) => ({ stage: stages[s.stage] ?? 'asleep', start: ms(s.startTime), end: ms(s.endTime), source, offset }));
     });
   },
   async days(since) {
     const range = after(startOf(dayKey(since)));
     const slicer = { period: 'DAYS' as const, length: 1 };
-    const [steps, energy, resting, hrv] = await Promise.all([
+    const [steps, energy, resting, hrv, nutrition, exercise, mindful] = await Promise.all([
       quietly(aggregateGroupByPeriod({ recordType: 'Steps', timeRangeFilter: range, timeRangeSlicer: slicer }), []),
       quietly(aggregateGroupByPeriod({ recordType: 'ActiveCaloriesBurned', timeRangeFilter: range, timeRangeSlicer: slicer }), []),
       quietly(aggregateGroupByPeriod({ recordType: 'RestingHeartRate', timeRangeFilter: range, timeRangeSlicer: slicer }), []),
-      quietly(readRecords('HeartRateVariabilityRmssd', { timeRangeFilter: range }), { records: [] }),
+      quietly(readAll('HeartRateVariabilityRmssd', range), { records: [] }),
+      quietly(readAll('Nutrition', range), { records: [] }),
+      quietly(readAll('ExerciseSession', range), { records: [] }),
+      quietly(readAll('MindfulnessSession', range), { records: [] }),
     ]);
     const out = new Map<string, Day>();
     const put = (day: string, d: Partial<Day>) => out.set(day, { ...out.get(day), ...d, day });
@@ -109,6 +158,22 @@ export default {
       byDay.set(day, [...(byDay.get(day) ?? []), r.heartRateVariabilityMillis]);
     }
     for (const [day, xs] of byDay) put(day, { hrv: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) });
+    // Only caffeine from 14:00 on counts; it's what keeps people up.
+    for (const r of nutrition.records) {
+      const mg = r.caffeine?.inMilligrams;
+      const start = new Date(r.startTime);
+      if (!mg || start.getHours() < 14) continue;
+      const day = dayKey(start);
+      put(day, { caffeineLate: Math.round((out.get(day)?.caffeineLate ?? 0) + mg) });
+    }
+    const minutes = (records: { startTime: string; endTime: string }[], key: 'workout' | 'mindful') => {
+      for (const r of records) {
+        const day = dayKey(ms(r.startTime));
+        put(day, { [key]: Math.round((out.get(day)?.[key] ?? 0) + (ms(r.endTime) - ms(r.startTime)) / 60000) });
+      }
+    };
+    minutes(exercise.records, 'workout');
+    minutes(mindful.records, 'mindful');
     return [...out.values()].sort((a, b) => a.day.localeCompare(b.day));
   },
   async heart(from, to) {
@@ -119,9 +184,26 @@ export default {
     const { records } = await quietly(readRecords('HeartRate', { timeRangeFilter: between(from, to) }), { records: [] });
     return records.flatMap((r) => r.samples.map((s) => ({ time: ms(s.time), value: s.beatsPerMinute })));
   },
+  manage() {
+    openHealthConnectSettings();
+  },
+  async vitals(since) {
+    const range = after(since);
+    const [respiratory, spo2, skin] = await Promise.all([
+      quietly(readAll('RespiratoryRate', range), { records: [] }),
+      quietly(readAll('OxygenSaturation', range), { records: [] }),
+      quietly(readAll('SkinTemperature', range), { records: [] }),
+    ]);
+    return {
+      respiratory: respiratory.records.map((r) => ({ time: ms(r.time), value: r.rate })),
+      spo2: spo2.records.map((r) => ({ time: ms(r.time), value: r.percentage })),
+      // Health Connect stores skin temperature as changes from the device's baseline.
+      temperature: skin.records.flatMap((r) => r.deltas.map((d) => ({ time: ms(d.time), value: d.delta.inCelsius }))),
+    };
+  },
   async write(sample: Sample) {
     // Replaces earlier sample data. Health Connect only lets an app delete what it wrote itself.
-    const since = new Date(Date.now() - 120 * 24 * 3600 * 1000);
+    const since = new Date(Date.now() - 400 * 24 * 3600 * 1000);
     await Promise.all(RECORDS.map((type) => quietly(deleteRecordsByTimeRange(type, after(since)), undefined)));
     // Sleep: one session per night.
     const nights: Sample['segments'][] = [];
@@ -166,6 +248,39 @@ export default {
     await insertRecords(days.flatMap((d) => (d.resting ? [{ recordType: 'RestingHeartRate' as const, time: at(d.day, 7), beatsPerMinute: d.resting }] : [])));
     await insertRecords(
       days.flatMap((d) => (d.hrv ? [{ recordType: 'HeartRateVariabilityRmssd' as const, time: at(d.day, 4), heartRateVariabilityMillis: d.hrv }] : [])),
+    );
+    const { caffeine, workouts, mindful } = sample.events;
+    await insertRecords(
+      caffeine.map((p) => ({ recordType: 'Nutrition' as const, startTime: iso(p.time), endTime: iso(p.time + 60000), caffeine: { value: p.value, unit: 'milligrams' as const }, mealType: MealType.SNACK })),
+    );
+    await insertRecords(
+      workouts.map(([from, to]) => ({ recordType: 'ExerciseSession' as const, startTime: iso(from), endTime: iso(to), exerciseType: ExerciseType.RUNNING })),
+    );
+    await quietly(
+      insertRecords(
+        mindful.map(([from, to]) => ({
+          recordType: 'MindfulnessSession' as const,
+          startTime: iso(from),
+          endTime: iso(to),
+          mindfulnessSessionType: MindfulnessSessionType.MEDITATION,
+        })),
+      ),
+      [],
+    );
+    const { respiratory, spo2, temperature } = sample.vitals;
+    await insertRecords(respiratory.map((p) => ({ recordType: 'RespiratoryRate' as const, time: iso(p.time), rate: p.value })));
+    await insertRecords(spo2.map((p) => ({ recordType: 'OxygenSaturation' as const, time: iso(p.time), percentage: p.value })));
+    // One record per night, as a change from the sample's own baseline.
+    await quietly(
+      insertRecords(
+        temperature.map((p) => ({
+          recordType: 'SkinTemperature' as const,
+          startTime: iso(p.time - 3600 * 1000),
+          endTime: iso(p.time + 3600 * 1000),
+          deltas: [{ time: iso(p.time), delta: { value: p.value - 35.7, unit: 'celsius' as const } }],
+        })),
+      ),
+      [],
     );
   },
 } satisfies HealthSource;

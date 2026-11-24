@@ -14,7 +14,7 @@
     "android": {
       "package": "fi.nyxo.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0B0820",
+        "backgroundColor": "#0A0A0B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -30,24 +30,42 @@
         "android.permission.health.READ_STEPS",
         "android.permission.health.WRITE_STEPS",
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
-        "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED"
+        "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_NUTRITION",
+        "android.permission.health.WRITE_NUTRITION",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.WRITE_EXERCISE",
+        "android.permission.health.READ_MINDFULNESS",
+        "android.permission.health.WRITE_MINDFULNESS",
+        "android.permission.health.READ_RESPIRATORY_RATE",
+        "android.permission.health.WRITE_RESPIRATORY_RATE",
+        "android.permission.health.READ_OXYGEN_SATURATION",
+        "android.permission.health.WRITE_OXYGEN_SATURATION",
+        "android.permission.health.READ_SKIN_TEMPERATURE",
+        "android.permission.health.WRITE_SKIN_TEMPERATURE"
       ]
     },
     "plugins": [
       "expo-router",
       "expo-sqlite",
       [
-        "expo-splash-screen",
+        "./plugins/with-bootsplash.ts",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 96,
-          "backgroundColor": "#0B0820"
+          "assetsDir": "./assets/bootsplash"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Nyxo uses your photo library to set your profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Nyxo reads your sleep, heart rate and activity to show how your days shape your nights.",
+          "NSHealthShareUsageDescription": "Nyxo reads your sleep, heart rate, breathing, blood oxygen, wrist temperature, activity, caffeine, alcohol, daylight and mindful minutes to show how your days shape your nights.",
           "NSHealthUpdateUsageDescription": "Nyxo saves sample data in development builds.",
           "background": false
         }
@@ -76,7 +94,9 @@
             "./assets/fonts/SourceSerif4-SemiBold.ttf"
           ]
         }
-      ]
+      ],
+      "expo-localization",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
