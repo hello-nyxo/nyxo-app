@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics'
-import React, { FC, memo, ReactNode, useRef } from 'react'
+import { FC, memo, ReactNode, useRef } from 'react'
 import {
   Animated,
   GestureResponderEvent,
@@ -9,17 +9,12 @@ import styled from 'styled-components/native'
 
 type Props = {
   onPress: (event: GestureResponderEvent) => void
-  analyticsEvent: string
+  analyticsEvent?: string
   disabled?: boolean
   children: ReactNode
 }
 
-const ScalingButton: FC<Props> = ({
-  analyticsEvent,
-  children,
-  onPress,
-  disabled
-}) => {
+const ScalingButton: FC<Props> = ({ children, onPress, disabled }) => {
   const scaleIn = useRef(new Animated.Value(0)).current
 
   const pressIn = () => {

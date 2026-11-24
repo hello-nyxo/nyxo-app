@@ -26,13 +26,13 @@ const SvgIcon: FC<SvgIconProps> = ({
   stroke,
   viewBox
 }) => {
-  if (!name) {
+  if (!name || !(name in svgs)) {
     return null
   }
 
-  const iconName = svgs[name]
+  const svgEl = svgs[name as keyof typeof svgs]
 
-  if (!iconName) {
+  if (!svgEl) {
     return null
   }
 
@@ -40,18 +40,7 @@ const SvgIcon: FC<SvgIconProps> = ({
   const iconWidth = width && width.toString()
   const iconStrokeWidth = strokeWidth && strokeWidth.toString()
 
-  const isSimple = React.isValidElement(iconName)
-  const svgEl = isSimple ? iconName : iconName.svg
-
-  let iconViewBox
-
-  if (viewBox) {
-    iconViewBox = viewBox
-  } else if (!isSimple && iconName.viewBox) {
-    iconViewBox = iconName.viewBox
-  } else {
-    iconViewBox = '0 0 100 100'
-  }
+  const iconViewBox = viewBox ?? '0 0 100 100'
 
   return (
     <Svg

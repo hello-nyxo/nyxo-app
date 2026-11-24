@@ -1,7 +1,6 @@
 import range from 'lodash/range'
-import PropTypes from 'prop-types'
 import React, { PureComponent } from 'react'
-import { PanResponder, View } from 'react-native'
+import { PanResponder, PanResponderInstance, View } from 'react-native'
 import Svg, { Circle, G, Path } from 'react-native-svg'
 import colors from '../../styles/colors'
 
@@ -54,8 +53,8 @@ interface CircularSliderProps {
   gradientColorTo: string
   clockFaceColor: string
   bgCircleColor: string
-  stopIcon: JSX.Element
-  startIcon: JSX.Element
+  stopIcon?: React.JSX.Element
+  startIcon?: React.JSX.Element
 }
 
 interface State {
@@ -63,25 +62,13 @@ interface State {
   circleCenterY: number
 }
 
-export default class CircularSlider extends PureComponent<CircularSliderProps> {
-  _wakePanResponder: PanResponder
-  _circle: Svg
-  _sleepPanResponder: PanResponder
-
-  static propTypes = {
-    onUpdate: PropTypes.func.isRequired,
-    startAngle: PropTypes.number.isRequired,
-    angleLength: PropTypes.number.isRequired,
-    segments: PropTypes.number,
-    strokeWidth: PropTypes.number,
-    radius: PropTypes.number,
-    gradientColorFrom: PropTypes.string,
-    gradientColorTo: PropTypes.string,
-    showClockFace: PropTypes.bool,
-    bgCircleColor: PropTypes.string,
-    stopIcon: PropTypes.element,
-    startIcon: PropTypes.element
-  }
+export default class CircularSlider extends PureComponent<
+  CircularSliderProps,
+  State
+> {
+  _wakePanResponder: PanResponderInstance
+  _circle: Svg | null = null
+  _sleepPanResponder: PanResponderInstance
 
   static defaultProps = {
     segments: 5,
@@ -136,7 +123,7 @@ export default class CircularSlider extends PureComponent<CircularSliderProps> {
       onPanResponderGrant: (_evt, _gestureState) => this.setCircleCenter(),
       onPanResponderMove: (_evt, { moveX, moveY }) => {
         const { circleCenterX, circleCenterY } = this.state
-        const { angleLength, startAngle, onUpdate } = this.props
+        const { startAngle, onUpdate } = this.props
 
         const newAngle =
           Math.atan2(moveY - circleCenterY, moveX - circleCenterX) + Math.PI / 2
@@ -156,7 +143,7 @@ export default class CircularSlider extends PureComponent<CircularSliderProps> {
   }
 
   setCircleCenter = (): void => {
-    this._circle.measure((_x, _y, _w, _h, px, py) => {
+    this._circle?.measure((_x, _y, _w, _h, px, py) => {
       const halfOfContainer = this.getContainerWidth() / 2
       this.setState({
         circleCenterX: px + halfOfContainer,
@@ -170,7 +157,7 @@ export default class CircularSlider extends PureComponent<CircularSliderProps> {
     return strokeWidth + radius * 2 + 2
   }
 
-  render(): JSX.Element {
+  render(): React.JSX.Element {
     const {
       startAngle,
       angleLength,
@@ -205,17 +192,17 @@ export default class CircularSlider extends PureComponent<CircularSliderProps> {
         <Svg
           height={containerWidth}
           width={containerWidth}
-          ref={(circle) => (this._circle = circle)}>
+          ref={(circle) => {
+            this._circle = circle
+          }}>
           {/*
             ##### Circle
           */}
 
           <G
-            transform={{
-              translate: `${strokeWidth / 2 + radius + 1}, ${
-                strokeWidth / 2 + radius + 1
-              }`
-            }}>
+            transform={`translate(${strokeWidth / 2 + radius + 1}, ${
+              strokeWidth / 2 + radius + 1
+            })`}>
             {range(segments).map((i) => {
               const { fromX, fromY, toX, toY } = calculateArcCircle(
                 i,
@@ -244,10 +231,7 @@ export default class CircularSlider extends PureComponent<CircularSliderProps> {
 
             <G
               fill={gradientColorTo}
-              transform={{ translate: `${stop.toX}, ${stop.toY}` }}
-              onPressIn={() =>
-                this.setState({ angleLength: angleLength + Math.PI / 2 })
-              }
+              transform={`translate(${stop.toX}, ${stop.toY})`}
               {...this._wakePanResponder.panHandlers}>
               <Circle
                 r={(strokeWidth - 1) / 2}
@@ -261,13 +245,7 @@ export default class CircularSlider extends PureComponent<CircularSliderProps> {
 
             <G
               fill={gradientColorFrom}
-              transform={{ translate: `${start.fromX}, ${start.fromY}` }}
-              onPressIn={() =>
-                this.setState({
-                  startAngle: startAngle - Math.PI / 2,
-                  angleLength: angleLength + Math.PI / 2
-                })
-              }
+              transform={`translate(${start.fromX}, ${start.fromY})`}
               {...this._sleepPanResponder.panHandlers}>
               <Circle
                 r={(strokeWidth - 1) / 2}

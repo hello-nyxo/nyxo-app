@@ -12,7 +12,7 @@ interface Props {
   white?: boolean
 }
 
-export const SecondaryButton: React.SFC<Props> = (props) => {
+export const SecondaryButton: React.FC<Props> = (props) => {
   return (
     <ScalingButton
       disabled={props.disabled}

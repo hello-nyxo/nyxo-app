@@ -1,19 +1,15 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import {
   FlatList,
   SafeAreaView as RNSafeAreaView,
   StyleSheet
 } from 'react-native'
-import ReactNativeModal from 'react-native-modal'
 import Animated from 'react-native-reanimated'
 import styled from 'styled-components/native'
 import { fonts } from '@styles/themes'
 import colors from '../../styles/colors'
 import { IconBold } from '../iconRegular'
 import TranslatedText, { AnimatedTranslatedText } from '../TranslatedText'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const Modal = ReactNativeModal as any
 
 interface ContainerProps {
   background?: boolean
@@ -174,15 +170,6 @@ export const PN = styled.Text<TextProps>`
 export const SafeAreaView = styled(RNSafeAreaView)`
   background-color: ${({ theme }) => theme.PRIMARY_BACKGROUND_COLOR};
   flex: 1;
-`
-
-export const StyledModal = styled(Modal)`
-  bottom: 0;
-  left: 0;
-  justify-content: center;
-  flex: 1;
-  background-color: ${({ theme }) => theme.PRIMARY_BACKGROUND_COLOR};
-  margin: 100px 0px 0px 0px;
 `
 
 export const StyledScrollView = styled.ScrollView.attrs(({ theme }) => ({

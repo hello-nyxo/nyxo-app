@@ -74,13 +74,34 @@ export default [
     }
   },
   {
+    files: ['**/__tests__/**/*.ts', '**/*.spec.ts', '**/*.test.ts'],
+    languageOptions: {
+      globals: {
+        describe: 'readonly',
+        it: 'readonly',
+        test: 'readonly',
+        expect: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+        jest: 'readonly'
+      }
+    }
+  },
+  {
     ignores: [
       'node_modules/',
       'ios/',
       'android/',
       '.expo/',
       'dist/',
-      'build/'
+      'build/',
+      'src/legacy/',
+      '*.config.js',
+      'expo-env.d.ts',
+      'scripts/',
+      'targets/'
     ]
   }
 ]

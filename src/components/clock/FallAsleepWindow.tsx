@@ -1,4 +1,4 @@
-import React, { FC, memo } from 'react'
+import { FC, memo } from 'react'
 import { Defs, G, Path, Text, TextPath, TSpan } from 'react-native-svg'
 import styled from 'styled-components/native'
 import {
@@ -7,7 +7,7 @@ import {
   describeReverseArc
 } from '@helpers/geometry'
 import { fonts } from '@styles/themes'
-import colors from '../../styles/colors'
+import { palette } from '@styles/themes'
 import { format } from 'date-fns'
 
 type FallAsleepWindowProps = {
@@ -62,7 +62,7 @@ const FallAsleepWindow: FC<FallAsleepWindowProps> = ({
         <Backdrop d={textPath} fill="none" strokeOpacity={1} strokeWidth="20" />
 
         <Text
-          fill={colors.fallAsleep}
+          fill={palette.amber}
           fontSize="15"
           fontWeight="bold"
           fontFamily={fonts.bold}>
@@ -71,7 +71,7 @@ const FallAsleepWindow: FC<FallAsleepWindowProps> = ({
             startOffset="50%"
             textAnchor="end"
             midLine="smooth">
-            <TSpan dy={5} transform={{ scaleX: 1 }} textAnchor="middle">
+            <TSpan dy={5} textAnchor="middle">
               {time}
             </TSpan>
           </TextPath>
@@ -81,7 +81,7 @@ const FallAsleepWindow: FC<FallAsleepWindowProps> = ({
         d={path}
         fill="transparent"
         strokeLinecap="round"
-        stroke={colors.bedTimeColor}
+        stroke={palette.amber}
         strokeWidth={5}
       />
     </G>

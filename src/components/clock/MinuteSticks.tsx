@@ -1,6 +1,6 @@
 import { polarToCartesian } from '@helpers/geometry'
 import range from 'lodash/range'
-import React, { memo } from 'react'
+import { memo } from 'react'
 import { G, Line } from 'react-native-svg'
 import styled from 'styled-components/native'
 

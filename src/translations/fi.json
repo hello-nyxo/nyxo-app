@@ -8,15 +8,12 @@
   "IntroSlideTitle4": "Salli ilmoitukset",
   "IntroSlideText4": "Salli Nyxon lähettää ilmoituksia esimerkiksi uni-ikkunaan liittyen.",
   "Enable notifications": "Salli ilmoitukset",
-
   "Allow reading Apple Health": "Salli yhdistäminen Apple Terveyteen",
   "EnableHealthKit": "Salli",
-
   "Nyxo wants to send you notifications": "Nyxo haluaa lähettää sinulle ilmoituksia",
   "NotificationBoxText": "Ilmoitukset voivat sisältää ilmoitusviestejä, merkkiääniä, ja kuvamerkkejä. Voit muokata niitä Asetuksissa.",
   "Allow": "Salli",
   "Don't Allow": "Älä salli",
-
   "Connect HealthKit": "Yhdistä Terveys-sovellus",
   "HealthKit Connected": "🎉 Yhdistetty!",
   "Done": "Valmis!",
@@ -24,66 +21,52 @@
   "Skip": "Ohita",
   "Save": "Tallenna",
   "Cancel": "Peruuta",
-
   "Sleep": "Päiväkirja",
   "Coaching": "Valmennus",
   "Feed": "Ystävät",
   "Profile": "Profiili",
   "Settings": "Asetukset",
-
   "Last updated": "Tiedot päivitetty:",
   "Good Night": "Hyvää yötä!",
   "Good Afternoon": "Hyvää iltapäivää!",
   "Good Evening": "Hyvää iltaa!",
   "Good Morning": "Hyvää huomenta!",
   "ADD_NIGHT": "Lisää yö",
-
   "EDIT_NIGHT": "Lisää unitietoja",
   "ADD_NIGHT_INSTRUCTIONS": "Voit lisätä unitietoja käsin määrittelemällä unen alku- ja loppuajan.",
   "MORNING_SUBTITLE": "Laitetaan päivä käyntiin. Tältä näytti viime yösi:",
   "AFTERNOON_SUBTITLE": "Hienosti menee!  ",
   "EVENING_SUBTITLE": "Päivä melkein pulkassa. Älä unohda iltarutiineja.",
   "NIGHT_SUBTITLE": "Nähdään taas aamulla 👋",
-
   "Sleep-information": "Yön tiedot",
   "in bed": "sängyssä",
   "asleep": "unessa",
   "bedtime": "uni-ikkuna",
-
   "NoSleepDataText1": "Täällä ei näytä olevan mitään 😕",
   "NoSleepDataText2": "Mitä asialle voi tehdä.",
-
   "BedTimeExplanation": "Tämä on aika jonka olit sängyssä.",
   "AsleepTimeExplanation": "Tämä on aika jonka olit unessa.",
   "BedtimeWindowExplanation": "Uni-ikkuna kertoo koska sinun on helpointa nukahtaa. Uni-ikkunasi on {{start}} ja {{end}} välillä.",
-
   "Sleep details button": "Lisätiedot",
   "Rate night button": "Arvioi yö",
-
   "HOW_WOULD_YOU_RATE": "Kuinka hyvä yö oli?",
-
   "NightRating1": "Huono",
   "NightRating2": "Välttävä",
   "NightRating3": "Hyvä",
   "NightRating4": "Loistava",
-
   "ALLOW_PUSH_NOTIFICATIONS": "Sallitko ilmoitukset?",
   "ALLOW_PUSH_NOTIFICATIONS_DESCRIPTION": "Saat hyödyllisiä ilmoituksia Nyxolta liittyen uneesi.",
-
   "Back": "Takaisin",
   "NightSummary": "Mikä yö!",
   "Summary": "Yhteenveto",
   "nightSummary": "{{date}}: Vietit sängyssä yhteensä {{inBed}}. Olit unessa {{asleep}}.",
   "Analysis samples": "Analyysissä käytetty data",
   "All data samples": "Kaikki datapisteet",
-
   "Fell asleep": "Uni alkoi",
   "Wake up": "Herätys",
   "Time in bed": "Sängyssä",
   "Time asleep": "Unessa",
-
   "Sleep Goal Trend": "Uni",
-
   "NEED_HELP": {
     "TITLE": "Tarvitsetko apua?",
     "DESCRIPTION": "Tarvitsetko apua? Löydät asiakaspalvelumme chatin Asetukset-sivulta."
@@ -93,43 +76,34 @@
     "DESCRIPTION": "Sallimalla Nyxon lähettää ilmoituksia voimme lähettää sinulle viestiä uneesi ja univalmennukseen liittyen.",
     "AGREE": "Salli"
   },
-
   "Microtasks": "Tavoitteet",
   "COMPLETED_TASKS": "{{completedCount}}/{{taskCount}} tavoitetta suoritettu",
   "NEW_ACTION": "Uusi tavoite",
   "TASK_DAYS_LEFT": "{{daysLeft}}-päivän sarja",
   "MicroTaskExplanation": "Tavoitteet ovat isoja tavoitteita purettuina pieneksi päivittäisiksi tehtäväksi. Voit itse päättää minkälaisia unitehtäviä haluat suorittaa ja kuinka pitkään. ",
-
   "Challenges": "Saavutukset",
   "challenges-completed": "{{challengeCompleted}}/{{challengesLeft}} suoritettu",
-
   "Previous": "Edellinen",
   "Next": "Seuraava",
-
   "GoalsTitle": "Oppitunnit",
   "ChallengesExplanation": "Jokainen viikko sisältää haasteita, jotka merkitään automaattisesti saavutetuiksi. Voit tutkia eri saavutusten vaatimuksia painamalla saavutusta.",
   "GoalsExplanation": "Jokaisen viikon valmennusmateriaali on jaettu tavoitteiksi. Tavoitteet koostuvat esimerkiksi opetusmateriaalista ja tehtävistä. Valmennusmateriaalia avautuu päivien kuluessa. ",
   "Click to find out more": "Paina avataksesi",
-
   "Coaching subtitle": "Univalmennus käynnistyy seitsemän päivän jälkeen",
   "Ongoing coaching": "Käynnissä oleva valmennus",
   "Upcoming coaching": "Tulevat valmennukset",
   "Completed coaching": "Suoritetut viikot",
-
   "WEEK_COMPLETED": "Viikko suoritettu",
   "ONGOING_WEEK": "Käynnissä oleva viikko",
   "UPCOMING_WEEK": "Seuraavaksi",
   "COACHING_WEEKS": "Valmennusviikot",
-
   "NOT_STARTED_TITLE": "Oletko valmis aloittamaan?",
   "NOT_STARTED": "Valmennusta ei ole vielä aloitettu. Avaa Johdanto aloittaaksesi valmennus.",
-
   "WEEK0": "Katso Johdanto aloittaaksesi valmennus.",
   "WEEK1": "Ensimmäistä valmennusviikkoa jäljellä {{weekLeft}} päivää.",
   "WEEK2": "Toista valmennusviikkoa jäljellä {{weekLeft}} päivää.",
   "WEEK3": "Kolmatta valmennusviikkoa jäljellä {{weekLeft}} päivää.",
   "WEEK4": "Neljättä valmennusviikkoa jäljellä {{weekLeft}} päivää.",
-
   "WEEK_VIEW": {
     "LESSON_COUNT": {
       "one": "{{count}} oppitunti",
@@ -146,39 +120,32 @@
     "START_DATE": "Viikko alkoit: {{started}}",
     "END_DATE": "Viikko loppui: {{ended}}"
   },
-
   "COACHING_VIEW": {
     "START_WEEK": "Aloita viikko",
     "COMPLETE_WEEK": "Merkitse viikko suoritetuksi",
     "START_COACHING": "Aloita valmennus"
   },
-
   "Tasks": "Tavoitteet",
   "Goals": "Oppitunnit",
   "Achievements": "Saavutukset",
-
   "CoachingSessionCompleted": "Tämä osio on nyt suoritettu 🤩 Voit siirtyä seuraavaan viikkoon painamalla \" Takaisin\" vasemmalta ja pyyhäisemällä sen jälkeen seuraavaan viikkoon.",
-
   "WELCOME_TITLE": "Hello, Nyxo!",
   "WELCOME_PERMISSIONS_IOS": "Valmis nukkumaan paremmin? Anna Nyxolle oikeudet lukea ja kirjoittaa uneen liittyvää tietoa Apple Terveyteen 🤗",
   "WELCOME_PERMISSIONS_ANDROID": "Valmis nukkumaan paremmin? Voit halutessasi antaa Nyxolle luvan lukea unta Google Fit-palvelusta.",
   "WELCOME_BUTTON_IOS": "Salli yhdistäminen Apple Terveyteen",
   "WELCOME_BUTTON_ANDROID": "Salli Google Fit",
   "WELCOME_LETS_GO": "Menoksi!",
-
   "START": {
     "TITLE": "Hei 👋",
     "DESC": "Hauska tavata! Paina 'Yhdistä' antaaksesi luvan Nyxolle noutaa uneen liittyviä tietoja.",
     "BUTTON": "Yhdistä"
   },
-
   "MySleep": "MySleep",
   "InBed": "Sängyssä",
   "Asleep": "Unessa",
   "INBED": "Sängyssä",
   "ASLEEP": "Unessa",
   "AWAKE": "Hereillä",
-
   "Bedtime statistics": "Sängyssäoloajan tiedot",
   "Bedtime statistics subtitle": "Aika jonka olet ollut sängyssä.",
   "Sleeptime statistics": "Unessaoloajan tiedot",
@@ -191,9 +158,7 @@
   "Shortest night": "Lyhyin yö",
   "Longest night": "Pisin yö",
   "Nights with over 8 hours": "Yli 8 tunnin yöt",
-
   "Hours": "Tuntia",
-
   "Reset application": "Nollaa sovellus",
   "Watch introduction": "Katso esittely",
   "Select Tracking Source": "Tietolähde",
@@ -214,15 +179,12 @@
   "Follow us on Instagram": "Seuraa meitä Instagramissa",
   "Privacy Policy": "Tietosuojaseloste",
   "Terms of Service": "Palvelun ehdot",
-
   "CoachingResetText": "Jos valmennus ei jostakin syystä käynnisty, tai kohtaat muita ongelmia valmennuksen kanssa, voit nollata valmennuksen alkutilanteeseen. Huomioi että valmennuksen nollaus nollaa myös kaikki suorittamisi harjoitteet ja uudelleen lukitsee viikot.",
   "Reset coaching": "Nollaa valmennus",
-
   "COACHING_SETTINGS": {
     "CURRENTLY_ACTIVE": "Aktiivinen valmennusjakso",
     "OTHER_COACHING_MONTHS": "Muut valmennusjaksot"
   },
-
   "COACHING_MONTH": {
     "SUBTITLE": "Valmennusjakso",
     "WEEKS": {
@@ -235,22 +197,17 @@
     },
     "PROGRESS": "Suoriutuminen"
   },
-
   "TimeOnCharge": "Käytä puhelimen lataus- ja käyttötietoja unen havaitsemiseen",
   "TimeOnChargeExplanation": "Voit käyttää Nyxo sovellusta myös ilman erillistä unisensoria. Tällöin Nyxo pyrkii arvioimaan saamasi unen puhelimen käytön perusteella. \n \n Kun laitat tämän toiminnallisuuden päälle, ilmestyy Uni-näkymän alareunaan sininen alue. Tällöin Nyxo tallentaa unesi automaattisesti, kun tulee yö, puhelin on latauksessa ja puhelimen käytöstä on kulunut tarpeeksi aikaa. Voit myös itse manuaalisesti aloittaa tai lopettaa unen tallentamisen. ",
   "HowToChargeButton": "Kuinka seurata unta puhelimella",
-
   "NYXO_CLOUD": {
     "TITLE": "Tietojen synkronointi Nyxo Cloud-palveluun"
   },
-
   "Sync not enabled": "Nyxo Cloud ei yhdistetty",
   "Sync enabled": "Nyxo Cloud yhdistetty",
   "SCCloudInfo": "Nyxo Cloud-palvelu synkronoi uneen ja univalmennukseen liittyvät tiedot Nyxon palvelimelle.",
-
   "Enable sync": "Nyxo Cloud ei käytössä.",
   "SCcloudRequirements": "Nyxo Cloud toiminnallisuus toimii vain rekisteröityneillä käyttäjillä. Rekisteröidy tai kirjaudu sisään käyttääksesi Nyxo Cloud -palvelua.",
-
   "LINK_PARTNER_TITLE": "Linkitys-koodi",
   "LINK_PARTNER_TEXT": "Linkkikoodilla voit antaa luvan esimerkiksi terveydenhuollon asiantuntijoille uni- ja valmennustietojesi katsomiseen.",
   "CURRENT_LINK_CODES": "Aktiiviset koodit",
@@ -259,13 +216,10 @@
   "UNLINK_YES": "Poista",
   "UNLINK_NO": "Peruuta",
   "LINK_CODE_PLACEHOLDER": "Koodi",
-
   "Tracking sleep": "Unta tallennetaan",
   "Not tracking sleep": "Unta ei tallenneta",
-
   "Stop tracking": "Lopeta unen tallentaminen",
   "Start tracking": "Aloita unen tallentaminen",
-
   "MySleepDescription": "MySleep -pisteillä tarkoitetaan unesi laatua mitattuna unen ajoituksessa, määrässä ja laadun arviossa.",
   "PerfectScore": "MySleep pisteesi ovat {{score}}. Täydellistä!",
   "ExcellentScore": "MySleep pisteesi ovat {{score}}. Loistavaa!",
@@ -274,7 +228,6 @@
   "PassableScore": "MySleep pisteesi ovat {{score}}. Välttävä tulos, työtä on vielä tehtävä :)",
   "LousyScore": "MySleep pisteesi ovat {{score}}. Vielä on tsempattavaa!",
   "AwfulScore": "MySleep pisteesi ovat {{score}}. Vielä on tsempattavaa!",
-
   "WhatIsMySleep": "Mistä tulos koostuu",
   "MySleepScoreParts": "Mistä tulos koostuu",
   "length": "Unen pituus",
@@ -289,12 +242,9 @@
   "selfEvaluationDescription": "Saat täydet pisteet omasta arviosta, kun arvioit päivittäin unesi laadun. Arvio ei vaikuta tulokseen.",
   "SleepScoreAverageText": "Parantaaksesi tulostasi keskity MySleep-luvun muodostaviin tekijöihin kuten unen määrä ja ajoitus.",
   "MySleepScoreProgress": "MySleep-lukusi kehitys",
-
   "EmptyState": "Pahoittelut, täällä ei näytä olevan mitään.",
   "NoSourceDisclaimer": "Täällä ei ole mitään. Tarkista että olet sallinut Nyxolle pääsyn Apple Terveyteen.",
-
   "Request password reset": "Lähetä salasanan vaihtokoodi",
-
   "Coaching started": "Valmennus aloitettu: {{coachingStarted}}",
   "Coaching status": "Valmennuksen tila: {{coachingStage}}",
   "Completed lessons": "Suoritetut sisällöt",
@@ -302,18 +252,14 @@
   "ONGOING": "Valmennus on käynnissä",
   "ENDED": "Valmennus on päättynyt",
   "CURRENT_WEEK_COMPLETED": "Uutta viikkoa ei ole vielä aloitettu",
-
   "READING_TIME": {
     "SINGULAR": "{{readingTime}} minuutti.",
     "PLURAL": "{{readingTime}} minuuttia."
   },
-
   "HABIT_COUNT": "{{habits}} esimerkkitavoite",
   "HABITS_COUNT": "{{habits}} esimerkkitavoitetta",
-
   "HABIT_COUNT_SHORT": "{{habits}} tavoite",
   "HABITS_COUNT_SHORT": "{{habits}} tavoitetta",
-
   "Start coaching": "Aloita valmennus",
   "Mark lesson completed": "Merkitse suoritetuksi",
   "Refresh": "Päivitä",
@@ -321,9 +267,7 @@
   "Signout": "Kirjaudu ulos",
   "Sign in": "Kirjaudu",
   "Register": "Rekisteröidy",
-
   "Get back to Nyxo": "Palaa sovellukseen",
-
   "TITLE_REGISTER": "Luo Nyxo-tili",
   "SUBTITLE_REGISTER": "Hei ystävä! Luo tili päästäksesi hyötymään Nyxon ominaisuuksista tietojen ja datan varmuuuskopiointi ja MySleep Score.",
   "TITLE_SIGNIN": "Kirjaudu sisään",
@@ -341,18 +285,14 @@
   "FORGOT_PASSWORD": "Salasana hukassa?",
   "MOVE_TO_REGISTER": "Luo Nyxo-tili",
   "NOT_LOGGED_IN_DISCLAIMER": "You are currently not logged in. To use Nyxo Cloud either create a new account or sign in below.",
-
   "Please enter an email address": "Sähköposti ei voi olla tyhjä.",
   "Please enter a valid email address": "Tarkista sähköpostin kirjoitusasu.",
   "Please enter a password": "Salasana ei voi olla tyhjä.",
   "Password too short": "Salasana on liian lyhyt",
   "Please enter a verification code": "Koodi ei voi olla tyhjä.",
-
   "RECOVER_PASSWORD_TITLE": "Palauta salasana",
   "RECOVER_PASSWORD_TEXT": "Lähetämme koodin jolla voit vaihtaa salasanasi sähköpostiisi.",
-
   "INPUT_CODE": "Koodi",
-
   "///// BREATHING ": "///// ",
   "BreathingTitle": "Hengitys ja rauhoittuminen",
   "BreathingIntro": "Kokeile hengitysharjoitusta helpottaaksesi nukahtamista.",
@@ -362,7 +302,6 @@
   "Breathe in": "Hengitä sisään",
   "Hold": "Pidä",
   "Breathe out": "Hengitä ulos",
-
   "NyxoCoachingBuyPromp": "Nyxo Univalmennus on osa Nyxo Plus -palvelua. Ostaessasi Nyxo Plus palvelun pääset käsiksi myös valmennukseen.",
   "BuyCoachingButton": "Tutustu Nyxo Plus -palveluun",
   "BuySubscriptionTitle": "Hanki Nyxo Plus",
@@ -373,11 +312,9 @@
   "SubscriptionButton": "Jatka tilaukseen",
   "RecoverPurchaseButton": "Palauta aikaisempi ostos",
   "SubscriptionTinyText": "9.99€/ vuosi. Kertamaksu, joka ei uusiudu. Pääsy eksklusiiviseen sisältöön 12:sta kuukaudeksi. iTunes -tiliäsi veloitetaan, kun ostos on vahvistettu.",
-
   "SUBSCRIPTION_ACTIVE": "Nyxo-valmennuksen tilaus voimassa.",
   "SUBSCRIPTION_NOT_ACTIVE": "Sinulla ei ole aktiivista Nyxo-valmennustilausta.",
   "JUMP_MANAGE_SUBSCRIPTION": "Muokkaa tilauksen tietoja",
-
   "NYXO_COACHING_TITLE": "Tämä ominaisuus ainoastaan Nyxo -valmennuksessa",
   "NYXO_COACHING_TEXT": "Jotta pääset mukaan nauttimaan kaikista Nyxon hyödyistä, tilaa Nyxo -univalmennus.",
   "NYXO_COACHING_BUTTON": "Lisätietoja",
@@ -385,26 +322,20 @@
   "fi.nyxo.sleepcoaching.monthly": "Nyxo-valmennus (kuukausitilaus)",
   "fi.nyxo.sleepcoaching.quarterly": "Nyxo-valmennus (kolme kuukautta)",
   "fi.nyxo.sleepcoaching.yearly": "Nyxo-valmennus (vuositilaus)",
-
   "RESTORE_PURCHASE": "Palauta aikaisempi tilaus",
   "RESTORE_PURCHASE_BODY": "Voit palauttaa aikaisemmin ostamasi Nyxo-valmennuksen tilauksen painamalla 'Palauta aikaisempi tilaus'",
-
   "PURCHASE_COACHING_SLIDE_TITLE_1": "Opi ymmärtämään untasi",
   "PURCHASE_COACHING_SLIDE_TITLE_2": "Unitutkimukseen pohjautuva",
   "PURCHASE_COACHING_SLIDE_TITLE_3": "Yli 60 oppituntia unesta",
-
   "PURCHASE_COACHING_SLIDE_TEXT_1": "Tieteeseen pohjautuvaa univalmennusta.",
   "PURCHASE_COACHING_SLIDE_TEXT_2": "Oppitunteja, harjoitteita ja tehtäviä",
   "PURCHASE_COACHING_SLIDE_TEXT_3": "Unikäyttäytymisen perusteella mukautuva",
-
   "MONTH": "Kuukausi",
   "MONTHS": "Kuukautta",
   "SUB_NOW": "Tilaa nyt",
   "SUB_NOW_MINI": "Pääse käsiksi valmennukseen",
   "PER_MONTH": "{{perMonth}} /kk",
-
   "APPLE_DISCLAIMER": "Payment will be charged to your Apple ID account at the confirmation of purchase. Subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. Your account will be charged for renewal within 24 hours prior to the end of the current period. You can manage and cancel your subscriptions by going to your account settings on the App Store after purchase.",
-
   "CHRONOTYPE_TITLE": "Kronotyyppi",
   "START_TEST": "Aloita testi",
   "CHRONOTYPE_INTRO": "Vuorokausirytmi ajoittuu eri ikäisillä hieman eri tavoin. Lapsilla uni-valve-sykli on luontaisesti aikuisia aikaisempi, nuorilla taas päinvastoin aikuisia keskimäärin hieman myöhäisempi. Lisäksi vuorokausirytmissä on yksilöllisiä eroja. Jotkut ihmiset saattavat pitää itseään enemmän iltaihmisenä, toiset taas aamuvirkkuna. Vuorokausirytmin kallistumista suuntaan tai toiseen kutsutaan myös kronotyypiksi. Kronotyyppi määräytyy osittain synnynnäisesti, mutta siihen voi myös vaikuttaa omilla valinnoillaan. Suurin osa ihmisistä sijoittuu aamu- ja iltaihmisten välimaastoon ja näiden ihmisten on helpointa muuttaa unirytmiään tarpeen mukaan. \n\n Testataan seuraavaksi sinun kronotyyppisi.",
@@ -413,58 +344,48 @@
   "CHRONOTYPE_Q1_A2": "Melko vaikeaa",
   "CHRONOTYPE_Q1_A3": "Melko helppoa",
   "CHRONOTYPE_Q1_A4": "Hyvin helppoa",
-
   "CHRONOTYPE_Q2": "Kuinka väsyneeksi tunnet olosi ensimmäisen puolen tunnin sisällä heräämisestä?",
   "CHRONOTYPE_Q2_A1": "Erittäin väsyneeksi",
   "CHRONOTYPE_Q2_A2": "Melko väsyneeksi",
   "CHRONOTYPE_Q2_A3": "Melko levänneeksi",
   "CHRONOTYPE_Q2_A4": "Hyvin levänneeksi",
-
   "CHRONOTYPE_Q3": "Olet päättänyt alkaa harrastaa liikuntaa ystäväsi kanssa tunnin ajan kahdesti viikossa. Paras aika ystävällesi on aamulla 7.00 – 8.00. Jos vertaat ajankohtaa itsellesi parhaalta tuntuvaan rytmiin, kuinka hyvässä vireessä luulet olevasi?",
   "CHRONOTYPE_Q3_A1": "Hyvässä vireessä",
   "CHRONOTYPE_Q3_A2": "Kohtuullisessa vireessä",
   "CHRONOTYPE_Q3_A3": "Tuntuisi melko vaikealta",
   "CHRONOTYPE_Q3_A4": "Hyvin levänneeksi",
-
   "CHRONOTYPE_Q4": "Sinun täytyy tehdä kaksi tuntia raskasta fyysistä työtä, mutta saat päättää työn ajankohdan vapaasti. Jos ajattelet itsellesi parhaalta tuntuvaa rytmiä, minkä seuraavista ajoista valitsisit?",
   "CHRONOTYPE_Q4_A1": "8.00 – 10.00",
   "CHRONOTYPE_Q4_A2": "11.00 – 13.00",
   "CHRONOTYPE_Q4_A3": "15.00 – 17.00",
   "CHRONOTYPE_Q4_A4": "19.00 – 21.00",
-
   "CHRONOTYPE_Q5": "Kuvitellaan että olet työssä, jossa saat vapaasti valita työaikasi. Oletetaan että työpäivän pituus on viisi tuntia (tauot mukaan luettuna), työ on sinulle mielenkiintoista ja siitä maksetaan tulosten mukaan. Mihin aikaan haluaisit lopettaa vuorosi?",
   "CHRONOTYPE_Q5_A1": "5.00 – 8.00",
   "CHRONOTYPE_Q5_A2": "10.00 – 14.00",
   "CHRONOTYPE_Q5_A3": "15.00 – 17.00",
   "CHRONOTYPE_Q5_A4": "18.00 – 4.00",
-
   "CHRONOTYPE_Q6": "Puhutaan, että on olemassa aamuihmisiä ja iltaihmisiä. Kumpaan näistä tyypeistä lukisit itsesi kuuluvan?",
   "CHRONOTYPE_Q6_A1": "Ehdottomasti aamuihminen",
   "CHRONOTYPE_Q6_A2": "Enemmän aamu- kuin iltaihminen",
   "CHRONOTYPE_Q6_A3": "Enemmän ilta- kuin aamuihminen",
   "CHRONOTYPE_Q6_A4": "Ehdottomasti iltaihminen",
-
   "MAYBE_CHANGE_SOURCE": "Näyttäisi siltä että tälle yölle löyty unitietoja toisesta tietolähdeestä. Voit vaihtaa lähdettä asetukset sivulta.",
   "ADD_DATA_MANUALLY": "Näyttäisi siltä että tälle yölle ei löydy tietoja. Voit lisätä tiedot myös manuaalisesti.",
   "MAYBE_ADD_RATING": "Tätä yötä ei ole arvioitu. Antamalla yölle arvion opimme tuntemaan untasi paremmin.",
   "WHY_RATE": "Yön arvioiminen auttaa meitä ymmärtäämään paremmin sinun untasi.",
   "ALL_GOOD": "Toivottavasti päiväsi on sujunut hyvin 🤗",
   "PLEASE_SELECT_DATE": "Saadaksesi lisätietoa yksittäisistä öistä valitse se painamalla kyseisen yön palkkia.",
-
   "CLOCK_SLEEP": "Uni",
   "CLOCK_NO_DATA_TITLE": "Ei tietoja",
   "CLOCK_NO_DATA_SUBTITLE": "Tältä yöltä ei ole saatavissa unitietoja.",
   "SEE_ALL": "Näytä kaikki",
   "MARK_COMPLETE": "Suorita",
-
   "UsernameExistsException": "Tätä sähköpostiosoitetta ei voi käyttää",
-
   "CONFIRM_ACCOUNT": "Vahvista sähköposti",
   "HOW_TO_CONFIRM": "Olemme lähettäneet vahvistussähköpostin antamaasi osoitteeseen. Paina sähköpostissa olevaa linkkiä jatkaaksesi. \n\n Tarkistathan myös roskapostin, jos viestiä ei näy.",
   "RESEND_EMAIL": "Lähetä vahvistussähköposti uudelleen",
   "ALREADY_CONFIRMED": "Jos olet vahvistanut tilisi, paina alla olevaa painiketta jatkaaksesi sisäänkirjautumiseen",
   "BACK_TO_SIGNIN": "Takaisin kirjautumiseen",
-
   "NYXO_COACHING_INTRO": "Pääse käsiksi yksilölliseen univalmennusohjelmaan.",
   "BUY_COACHING": "Aloita tänään",
   "BUY_COACHING_SUBTITLE": "Ota päivärytmisi hallintaan ja nuku yösi paremmin univalmennuksemme avulla!",
@@ -472,49 +393,38 @@
   "FETCHING_SUBS": "Ladataan tilausvaihtoehtoja",
   "WHY_BUY_1": "Nyxo-univalmennus on tieteeseen pohjautuva univalmennus joka personalisoituu unikäyttäytymisesi perusteella.",
   "WHY_BUY_2": "Ennen ostoa voit katsoa, minkälaisista oppitunneista ja harjoitteista viikot saattavat koostua. Yksilölliset oppitunnit ja harjoitukset aukeavat vasta ostettuasi valmennuksen.",
-
   "IAP": {
     "MONTHLY": "/ kuukaudessa",
     "ANNUAL": "/ vuodessa",
     "LIFETIME": "/ ikuisesti",
-
     "MONTHLY_LONG": "Kuukausitilaus",
     "MONTHLY_TEXT_1": "😸 1-viikon ilmainen kokeilu.",
     "MONTHLY_TEXT_2": "😺 Peruuta koska tahansa.",
-
     "ANNUAL_LONG": "Vuositilaus",
     "ANNUAL_TEXT_1": "😸 2-viikon ilmainen kokeilu.",
     "ANNUAL_TEXT_2": "😺 Peruuta koska tahansa.",
-
     "LIFETIME_LONG": "Lifetime",
     "LIFETIME_TEXT_1": "😽 Nyxo Gold elinikäisesti.",
     "LIFETIME_TEXT_2": "😿 Kissat saattavat joutua maksamaan 9 kertaa",
-
     "PURCHASE_MONTHLY": "Tilaa kuukausittainen",
     "PURCHASE_ANNUAL": "Tilaa vuosittainen",
     "PURCHASE_LIFETIME": "Tilaa ikuinen"
   },
-
   "PURCHASE_COACHING": "Osta univalmennus",
-
   "CREATE_ACCOUNT_BUTTON": "Luo Nyxo-tili",
   "TIME_IN_BED": "Aika sängyssä",
   "TIME_ASLEEP": "Aika unessa",
-
   "SELECT_SOURCE": "Valitse käytettävä data",
   "SELECT_SOURCE_TEXT": "Valitse mitä lähdettä käytetään unitietojen näyttämiseen. Voit vaihtaa tätä myöhemmin asetuksista.",
-
   "SCROLL_DOWN_COMPLETE": "Vieritä alas suorittaaksesi",
   "COMPLETE": "Merkitse suoritetuksi",
   "SURPRISE": "Mitä etsit?",
-
   "EXAMPLE_HABITS": "Esimerkkitavoitteita kokeiltavaksi",
   "LESSON_EXTRA_INFORMATION": "Lisätietoa",
   "EXAMPLE_HABIT_MORNING": "Suorita tämä tavoite joka aamu",
   "EXAMPLE_HABIT_AFTERNOON": "Suorita tämä tavoite joka iltapäivä",
   "EXAMPLE_HABIT_EVENING": "Suorita tämä tavoite joka ilta",
   "RATE_APP": "Arvostele sovellus",
-
   "RATE_LESSON": "Anna oppitunnille arvio",
   "WHY_RATE_LESSON": "Arvioimalla oppitunnin autat meitä kehittämään valmennusisältöjä.",
   "THANK_YOU_FOR_RATING": "Kiitos että annoit palautetta!",
@@ -528,18 +438,14 @@
   "READ_MORE": "Lue lisää",
   "CODE_FOR_LINKING": "Voit lisätä koodin {{linkCode}} kirjautumalla tai rekisteröitymällä.",
   "FYI_LINK_CODE": "Et voi käyttää tätä koodia ennen kuin poistat aikaisemman koodin",
-
   "CONTROL_NOTIFICATIONS": "Hallitse ilmoituksia",
   "CONTROL_NOTIFICATIONS_DESCRIPTION": "Voit valita mitä ilmoituksia Nyxo lähettää sinulle.",
-
   "ALLOW_CUSTOMER_SUPPORT": "Asiakaspalvelun ilmoitukset",
   "ALLOW_BED_TIME_APPROACH": "Uni-ikkunan ilmoitukset",
   "ALLOW_COACHING_NEWS": "Valmennuksen ilmoitukset",
-
   "WELCOME_NOTIFICATION_TITLE": "Hallitse ilmotuksia",
   "WELCOME_NOTIFICATION": "Anna Nyxon lähettää ilmoituksia",
   "WELCOME_NOTIFICATION_BUTTON": "Salli ilmoitukset",
-
   "INCOMPLETE_LESSON_NOTIFICATION": {
     "TITLE": "Sinulla on suorittamattomia oppitunteja",
     "BODY": "Sinulla on vielä muutama avattu mutta suorittamatta jätetty oppitunti."
@@ -552,20 +458,17 @@
     "TITLE": "Uni-ikkunasi lähestyy",
     "BODY": "Uni-ikkunasi alkaa noin tunnin päästä. Saat helpoiten nukahdettua uni-ikkunasi aikana."
   },
-
   "API": {
     "ADD_API": "Yhdistä",
     "ENABLED": "{{name}} käytössä",
     "DISABLED": "{{name}} ei käytössä"
   },
-
   "SOURCE_SELECTION": {
     "TITLE": "Valitse unitietojen lähde",
     "DESCRIPTION": "Valitse mitä unidatan tietolähteistä käytetään sovelluksessa unen näyttämiseen.",
     "BASIS_FOR_SLEEP_DATA_IOS": "Nyxo käyttäää unianalyysin näyttämiseen ja univalmennuksen personalisointiin yllä olevia lähteitä. Tietolähteet perustuvat Apple Terveydestä/HealthKit löydettyihin tietolähteisiin",
     "BASIS_FOR_SLEEP_DATA_ANDROID": "Nyxo käyttäää unianalyysin näyttämiseen ja univalmennuksen personalisointiin yllä olevia lähteitä. Tietolähteet perustuvat Google Fit-palvelusta löydettyihin tietolähteisiin."
   },
-
   "SOURCE": {
     "GOOGLE_FIT": "Google Fit",
     "HEALTH_KIT": "Apple Terveys",
@@ -583,14 +486,12 @@
     "POLAR": "Polar",
     "POLAR_DESCRIPTION": "Sallimalla Polar-synkronoinnin annat Nyxolle luvan hakea unidataa Polarin laitteista ja sovelluksista."
   },
-
   "ERROR": {
     "NOT_VALID_EMAIL": "Sähköposti on väärän muotoinen",
     "FIELD_EMPTY": "Kenttä ei voi olla tyhjä",
     "FIELD_TOO_SHORT": "Liian lyhyt",
     "FIELD_TOO_LONG": "Liian pitkä"
   },
-
   "TERVEYSTALO": {
     "WELCOME": "Oma Terveyden yhdistäminen",
     "DESCRIPTION": "Tervetuloa Nyxo-univalmennukseen! Yhdistämällä Nyxon ja Terveystalon Oma Terveys -sovelluksen pääset käsiksi Nyxo-valmennukseen.",
@@ -602,35 +503,26 @@
     "MANUAL_CODE": "Syötä koodi käsin",
     "DONE": "Kaikki on nyt valmista ja voit aloittaa Nyxo univalmennuksen!"
   },
-
   "HABIT": {
     "NEW_HABIT_TITLE": "Aloita uusi tavoite",
-
     "TITLE_FIELD_INDICATOR": "Tavoite",
     "TITLE_PLACEHOLDER": "Aloita kahvi kevyellä liikunnalla...",
-
     "DESCRIPTION_FIELD_INDICATOR": "Kuvaus",
     "DESCRIPTION_PLACEHOLDER": "Tarkempi kuvaus tavoitteen sisällöstä",
-
     "HABITS": "Tavoitteet",
     "ACTIVE": "Aktiiviset",
     "ACTIVE_SUBTITLE": "Tällä hetkellä aktiiviset tavoitteet.",
     "ARCHIVED": "Arkistoidut",
     "ARCHIVED_SUBTITLE": "Aikaisemmin arkistoidut tavoitteet.",
-
     "NEW_HABIT_BUTTON": "Luo tavoite",
     "TIME_OF_DAY": "Ajankohta",
-
     "WARNING_TITLE_EXISTS": "Tällä nimellä oleva tavoite on jo olemassa.",
-
     "MORNING": "Aamu",
     "AFTERNOON": "Iltapäivä",
     "EVENING": "Ilta",
-
     "EVERY_MORNING": "Aamu",
     "EVERY_AFTERNOON": "Iltapäivä",
     "EVERY_EVENING": "Ilta",
-
     "ARCHIVE": "Arkistoi",
     "DELETE": "Poista",
     "COMPLETE": "Suorita",
@@ -638,16 +530,13 @@
     "CREATE_BUTTON": "Luo tehtävä",
     "EDIT_BUTTON": "Hyväksy muutokset",
     "MODAL_TIME": "Ajankohta",
-
     "COMPLETED_HABITS": "{{completedCount}}/{{taskCount}} ",
     "NEW_HABIT": "Uusi tavoite",
     "HABIT_STREAK": "{{dayStreak}}-päivän sarja",
     "EXPLANATION": "Pyri asettamaan tavoitteita joiden suoriutumiseen voit keskittyä vähintään seitsemän päivän ajan.",
-
     "MERGE_DESCRIPTION": "Haluatko yhdistä Nyxo Cloudissa olevat tavoitteet puhelimessasi olevien tavoitteiden kanssa?",
     "ALLOW_MERGE": "Kyllä",
     "DENY_MERGE": "Ei",
-
     "TITLE_FIELD": "Tavoite",
     "DESCRIPTION_FIELD": "Tarkempi kuvaus",
     "LONGEST_STREAK": "Pisin sarja",
@@ -656,18 +545,15 @@
     "EXPLANATION_1": "Täällä voit seurata ja hallita asettamisia tavoitteita. Voit luoda uusia tavoitteita oikean yläkulman painikkeesta. Pyyhkäisemällä vasemmalle tai oikealle tavoitteen kohdalla, voit suorittaa tavoitteen tältä päivältä, arkistoida, tai poistaa sen.",
     "EXPLANATION_2": ""
   },
-
   "NOTIFICATION_CENTER": {
     "TITLE": "Ilmoitukset"
   },
-
   "SUBSCRIPTION_MANAGEMENT": {
     "CURRENTLY_ACTIVE": "Aktiivinen tilaus",
     "STARTED": "Tilaus alkoi ",
     "THANK_YOU": "Kiitos että olet tilaaja 😍 \n Tilauksesi uusiutuu ",
     "SANDBOX": "Tämä on testitilaus"
   },
-
   "AUTH_ERROR": {
     "EMAIL_EXISTS_EXCEPTION": "Sähköposti on jo käytössä",
     "USER_NOT_EXIST_EXCEPTION": "Tiliä ei löydy",
@@ -680,7 +566,6 @@
     "NIGHT": "Yö: {{night}}",
     "GOT_UP": "Nousit",
     "FELL_ASLEEP": "Nukahdit",
-
     "BED": "Sängyssä",
     "BED_EXPLANATION": "Sängyssä vietetty aika perustuu unen seurantalaitteesi antamaan tietoon. Tästä johtuen se voi erota välillä melko paljon unessa vietetystä ajasta.",
     "SLEEP": "Unessa",
@@ -693,15 +578,12 @@
     "WENT_TO_BED": "Menit sänkyyn",
     "WOKE_UP": "Heräsit"
   },
-
   "TAB": {
+    "TONIGHT": "Tänä yönä",
     "SLEEP": "Uni",
     "COACHING": "Valmennus",
-    "HABITS": "Tavoitteet",
-    "PROFILE": "Profiili",
-    "SETTINGS": "Asetukset"
+    "PROFILE": "Profiili"
   },
-
   "COACHING": {
     "WATCH_INTRO": "Katso Esittely",
     "START": "Aloita Valmennus",
@@ -711,17 +593,14 @@
       "ACTIVE": "Aktiivinen valmennusjakso",
       "ALL": "Kaikki valmennusjaksot"
     },
-
     "SET_ACTIVE": "Aseta aktiiviseksi",
     "DELETE": "Poista"
   },
-
   "QUESTION": {
     "TITLE": "Kysymyksiä unesta?",
     "TEXT": "Nyxo Univalmennukseen kuuluu mahdollisuus esittää kysymyksiä uniammattilaisillemme. Voit aloittaa suoran chatin liittyen uneen tai valmennukseen milloin vain.",
     "OPEN_CHAT": "Kysy Asiantuntijoiltamme"
   },
-
   "POINTS": {
     "TITLE": "Unipisteet",
     "EFFICIENCY": "Tehokkuus",
@@ -733,47 +612,196 @@
     "TIMING": "Ajoitus",
     "TIMING_EXPLANATION": "Saat ajoituksesta pisteitä sen mukaan kuinka tasaisesti menet nukkumaan ja heräät."
   },
-
   "ONBOARDING": {
-    "TITLE": "Katso esittely",
+    "TITLE": "Nuku paremmin Nyxon kanssa",
     "HELLO": "👋 Tervetuloa!",
     "HELLO_TEXT": "Nyxo on sovellus niille, jotka haluavat nukkua paremmin \n  \n 👉 Swaippaa oikealle niin kerromme lisää! ",
-
     "DATA": "Katsotaanko dataa?",
     "DATA_TEXT": "Jos käytössäsi on unta mittaava laite, voit yhdistää tiedot helposti Nyxoon alla olevalla painikkeella",
     "DATA_BUTTON": "Connect Sleep Tracker",
-
     "REGISTER": "Luo Nyxo-tili",
     "REGISTER_TEXT": "Näin saat pääsyn moniin etuihin, kuten unidatasi varmuuskopiointi,  unidatan ja valmennussisällön katsominen pöytäkoneelta tai tabletilta sekä edistymisen seuraaminen univalmentajan kanssa",
-
     "COACHING": "Asiantuntijoiden käsissä",
     "COACHING_TEXT": "Nyxon univalmennus on luotu yhdessä johtavien univalmentajien kanssa",
-
     "PROMPT": "Katso tästä lyhyt esittely!",
-
     "PURCHASE": "Lue lisää",
-
     "ALL_DONE": "Valmis aloittamaan?",
     "ALL_DONE_TEXT": "Nyt voidaan aloittaa Nyxon käyttäminen",
-    "DONE": "Menoksi!"
+    "DONE": "Aloitetaan",
+    "BODY": "Nyxo pitää unirytmisi: se kertoo milloin mennä nukkumaan, valmentaa parempiin yöuniin ja siirtää rytmiäsi kun matkustat.",
+    "STEP_HEALTH_TITLE": "Yhdistä unidatasi",
+    "STEP_HEALTH_BODY": "Nyxo lukee unen Apple Healthista — iPhonesta tai Apple Watchista. Datasi pysyy laitteellasi.",
+    "STEP_BEDTIME_TITLE": "Valitse tavoiteaika",
+    "STEP_BEDTIME_BODY": "Voit säätää tätä myöhemmin.",
+    "STEP_NOTIFICATIONS_TITLE": "Rauhoittumismuistutukset",
+    "STEP_NOTIFICATIONS_BODY": "Muistutus tuntia ennen nukkumaanmenoa ja Live Activity, joka laskee aikaa lukitusnäytölläsi.",
+    "ENABLE_NOTIFICATIONS": "Salli muistutukset",
+    "CONNECTED": "Valmis ✓",
+    "CONTINUE": "Jatka",
+    "SKIP": "Ohita toistaiseksi",
+    "HEALTH_TITLE": "Yhdistä unidatasi",
+    "ANALYZING": "Luetaan viimeiset 30 yötä…",
+    "REVEAL_TITLE": "Näin sinä nukut",
+    "REVEAL_WINDOW": "Nukut yleensä %{start}–%{end}",
+    "REVEAL_DURATION": "%{duration} yössä keskimäärin",
+    "REVEAL_REGULARITY": "Nukkumaanmeno vaihtelee ±%{minutes} min",
+    "TIER_REGULAR": "Hyvin säännöllistä — jatka samaan malliin.",
+    "TIER_FAIR": "Melko säännöllistä — tämän tiukentaminen on helpoin voitto.",
+    "TIER_IRREGULAR": "Epäsäännöllistä — kiinteä nukkumaanmenoaika tuo suurimman hyödyn.",
+    "RECOMMEND_TITLE": "Suositeltu aikataulu",
+    "RECOMMEND_KEEP": "Nukut jo riittävästi, joten pidimme rytmisi ja pyöristimme sen.",
+    "RECOMMEND_EXTEND": "Nukut keskimäärin %{duration}. Aikaisempi nukkumaanmeno nostaa sen 7 h 30:een.",
+    "USE_RECOMMENDED": "Käytä tätä aikataulua",
+    "SET_CUSTOM": "Asetan itse",
+    "BEDTIME_TITLE": "Milloin haluat olla sängyssä?",
+    "BEDTIME_BODY": "Nyxo muistuttaa tuntia ennen ja laskee aikaa lukitusnäytöllä.",
+    "WAKE_TITLE": "Milloin haluat herätä?",
+    "WAKE_BODY": "Yhdessä nämä muodostavat unitavoitteesi: %{duration}.",
+    "NO_DATA_NOTE": "Ei vielä unidataa — aloita järkevällä oletuksella. Nyxo oppii öiden karttuessa.",
+    "BASED_ON": "Perustuu %{nights} yöhön viimeisten 30 päivän aikana"
   },
-
   "WEEK": {
     "BEGIN": "Aloita viikko",
     "COMPLETE": "Merkitse suoritetuksi",
     "LESSONS": "Oppitunnit"
   },
-
   "WHY_SIGNUP": {
     "BACKUP": "Unidatasi varmuuskopiointi",
     "SAVE_COACHING_PROGRESS": "Tallenna valmennuksen edistyminen pilveen",
     "ACCESS_FROM_COMPUTER": "Pääset käsiksi aunidataan ja valmennussisältöön pöytäkoneelta tai tabletilta",
     "SHARE": "Jaa edistyksesi univalmentajan kanssa"
   },
-
   "THEME": {
     "TITLE": "Teema",
     "FOLLOW_SYSTEM_THEME": "Noudata järjestelmäteemaa",
     "DARK": "Käytä tummaa teemaa"
+  },
+  "TONIGHT": "Tänä yönä",
+  "CANCEL": "Peruuta",
+  "SAVE": "Tallenna",
+  "CONNECT_HEALTH_TITLE": "Yhdistä Apple Health",
+  "CONNECT_HEALTH_BODY": "Nyxo lukee unesi, jotka iPhone ja Apple Watch jo seuraavat. Mikään ei poistu laitteeltasi.",
+  "CONNECT_HEALTH_BUTTON": "Yhdistä Apple Health",
+  "NOTIFICATION": {
+    "WINDDOWN_TITLE": "Aika rauhoittua 🌙",
+    "WINDDOWN_BODY": "Valot pois klo %{bedtime}. Ala hidastaa tahtia nyt."
+  },
+  "BEDTIME": {
+    "TONIGHT": "Nukkumaan",
+    "PAST": "Nukkumaanmenoaika ohitettu",
+    "COUNTDOWN_BODY": "%{hours} h %{minutes} min nukkumaanmenoon.",
+    "OVERTIME_BODY": "Olet %{minutes} min yli nukkumaanmenoaikasi. Suuntaa sänkyyn.",
+    "START_WINDDOWN": "Aloita rauhoittuminen",
+    "STOP_WINDDOWN": "Lopeta rauhoittuminen",
+    "GOAL": "Aikataulusi",
+    "GOAL_BEDTIME": "Tavoiteaika nukkumaan",
+    "GOAL_WAKE": "Tavoiteaika herätä",
+    "HABITUAL": "Viimeiset kaksi viikkoa",
+    "HABITUAL_BODY": "Nukut yleensä %{start}–%{end} (%{nights} yön perusteella)."
+  },
+  "JETLAG": {
+    "TITLE": "Aikaerorasitus",
+    "NEW_TRIP": "Uusi matka",
+    "ACTIVITY_SUBTITLE": "Päivä %{day}/%{total} · %{destination}-suunnitelma",
+    "ACTIVE_BODY": "%{destination}-suunnitelma on käynnissä. Tämän illan nukkumaanmenoaika seuraa sitä.",
+    "EMPTY_BODY": "Matkustatko pian? Nyxo siirtää nukkumaanmenoaikaasi kohti kohdetta, noin tunnin per yö.",
+    "EMPTY_TITLE": "Voita aikaerorasitus etukäteen",
+    "EMPTY_LONG": "Kerro Nyxolle minne lennät ja milloin saavut. Saat yökohtaisen suunnitelman — itään mentäessä enintään 1 h aikaisemmin per yö, länteen enintään 1,5 h myöhemmin — sekä valo- ja kofeiinivinkit. Muistutukset ja Live Activity seuraavat suunnitelmaa automaattisesti.",
+    "PLAN_TRIP": "Suunnittele matka",
+    "SUMMARY_ADVANCE": "Siirto %{hours} h aikaisemmaksi %{days} yön aikana",
+    "SUMMARY_DELAY": "Siirto %{hours} h myöhemmäksi %{days} yön aikana",
+    "END_TRIP": "Päätä matka",
+    "HINT_MORNING_LIGHT": "Kirkasta valoa aamulla",
+    "HINT_EVENING_LIGHT": "Kirkasta valoa illalla",
+    "CAFFEINE_CUTOFF": "ei kofeiinia klo %{time} jälkeen",
+    "DESTINATION": "Kohde",
+    "SEARCH_PLACEHOLDER": "Hae kaupunkia…",
+    "ARRIVAL": "Saapumispäivä",
+    "PRESHIFT": "Aloita siirto ennen lentoa",
+    "PRESHIFT_DAYS": {
+      "zero": "Saapuessa",
+      "one": "1 päivä etuajassa",
+      "other": "%{count} päivää etuajassa"
+    },
+    "CREATE_PLAN_FOR": "Luo suunnitelma: %{city}",
+    "PICK_DESTINATION": "Valitse kohde"
+  },
+  "PAYWALL": {
+    "TITLE": "Nyxo Pro",
+    "SUBTITLE": "Kaikki mitä Nyxo tietää unesta, käytössäsi joka yö.",
+    "BENEFIT_COACHING": "Koko 4 viikon univalmennus",
+    "BENEFIT_JETLAG": "Aikaerosuunnitelmat jokaiselle matkalle",
+    "BENEFIT_HISTORY": "Koko unihistoria ja trendit",
+    "BENEFIT_ADAPTIVE": "Mukautuva nukkumaanmenoaika omasta datastasi",
+    "UNAVAILABLE": "Ostot eivät ole käytettävissä tässä versiossa.",
+    "RESTORE": "Palauta ostot",
+    "TERMS": "Käyttöehdot",
+    "PRIVACY": "Tietosuojakäytäntö",
+    "NOT_NOW": "Ei nyt"
+  },
+  "PROFILE_SECTION": {
+    "DATA": "Unidata",
+    "NOTIFICATIONS": "Rauhoittumismuistutukset",
+    "APPEARANCE": "Ulkoasu",
+    "USE_SYSTEM_THEME": "Seuraa järjestelmän teemaa",
+    "DARK_MODE": "Tumma tila",
+    "SUBSCRIPTION": "Tilaus",
+    "PRO_ACTIVE": "Nyxo Pro on käytössä",
+    "MANAGE": "Hallitse",
+    "UPGRADE": "Päivitä",
+    "ABOUT": "Tietoja",
+    "VERSION": "Versio",
+    "HEALTH": "Apple Health",
+    "CONNECT": "Yhdistä",
+    "SAMPLE_DATA": "Lisää esimerkkiyöt (testi)",
+    "PRO_TOGGLE": "Kaikki Pro-ominaisuudet (testi)"
+  },
+  "COACHING_SUBTITLE": "Univalmennusohjelmasi",
+  "COACHING_WEEK_N": "Viikko %{week}",
+  "COACHING_READING_TIME": "%{minutes} min lukuaika",
+  "COACHING_MARK_COMPLETE": "Merkitse suoritetuksi",
+  "COACHING_COMPLETED": "Suoritettu ✓",
+  "MANUAL_ENTRY_INSTRUCTIONS": "Aseta nukkumaanmeno- ja heräämisaika vetämällä kahvoista, ja tallenna sitten.",
+  "CONNECT_HEALTH_FAILED_TITLE": "Yhdistäminen epäonnistui",
+  "CONNECT_HEALTH_FAILED_BODY": "Nyxo tarvitsee Health-oikeudet lukeakseen unesi. Avaa Asetukset > Terveys > Datan käyttö ja laitteet > Nyxo ja salli Uni.",
+  "SLEEP_EMPTY_DAY": "Ei vielä unidataa tälle päivälle.",
+  "COACHING_ADDITIONAL": "Lisätietoa",
+  "QUIZ_RESULT": "Tuloksesi",
+  "SLEEP_EMPTY_RANGE": "Ei vielä seurattuja öitä tällä aikavälillä.",
+  "CONSISTENCY": {
+    "TITLE": "Säännöllisyys",
+    "AVG_SLEEP": "unta yössä keskimäärin",
+    "AVG_BEDTIME": "Nukkumaan keskim.",
+    "AVG_WAKE": "Herätys keskim.",
+    "REGULARITY": "Nukkumaanmeno vaihtelee",
+    "BASED_ON": "Perustuu %{nights} seurattuun yöhön"
+  },
+  "STREAK": {
+    "NIGHTS": {
+      "zero": "Ei putkea vielä",
+      "one": "1 yön putki",
+      "other": "%{count} yön putki"
+    }
+  },
+  "WEEK_STRIP": {
+    "TITLE": "Tämä viikko",
+    "HINT": "Renkaat täyttyvät unesta kohti tavoitettasi. Merkki tarkoittaa, että menit nukkumaan 30 min sisällä tavoiteajastasi."
+  },
+  "COACHING_UP_NEXT": "Seuraavaksi",
+  "COACHING_CONTINUE": "Jatka",
+  "COACHING_PROGRESS": "%{done}/%{total} oppituntia",
+  "COACHING_ALL_DONE_TITLE": "Ohjelma suoritettu",
+  "COACHING_ALL_DONE_BODY": "Olet lukenut kaikki oppitunnit. Palaa mihin tahansa viikkoon milloin vain.",
+  "SCHEDULE": {
+    "TITLE": "Aikataulu",
+    "BEDTIME": "Tavoite nukkumaan",
+    "WAKE": "Tavoite herätys",
+    "DURATION": "Unitavoite %{duration}",
+    "RECALCULATE": "Laske uudelleen viimeisistä 30 päivästä",
+    "RECALC_TITLE": "Käytetäänkö suositeltua aikataulua?",
+    "RECALC_BODY": "Nukkumaan %{bedtime}, ylös %{wake}. %{reason}",
+    "RECALC_NONE": "Ei vielä riittävästi unidataa — Nyxo tarvitsee vähintään 5 seurattua yötä viimeisten 30 päivän ajalta.",
+    "APPLY": "Käytä",
+    "CHANGE": "Muuta"
   }
 }

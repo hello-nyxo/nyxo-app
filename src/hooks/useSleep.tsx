@@ -5,8 +5,12 @@ import {
   findEndTime,
   calculateEfficiency
 } from '@helpers/sleep/sleep-data-helper'
+import { getNightForSelectedDate } from '@reducers/nights'
+import { selectBedtimeTarget } from '@selectors/bedtime'
+import { useAppSelector } from './redux'
 
 type Hook = {
+  /** Tonight's real target window: wind-down start → bedtime */
   windowStart: string
   windowEnd: string
   night: Night[]
@@ -22,9 +26,8 @@ type Hook = {
 }
 
 const useSleep = (): Hook => {
-  const windowStart = new Date() //useAppSelector(getGoToSleepWindowStart)
-  const windowEnd = new Date() //useAppSelector(getGoToSleepWindowEnd)
-  const night = [] //useAppSelector(getNightForSelectedDate)
+  const target = useAppSelector((state) => selectBedtimeTarget(state))
+  const night = useAppSelector(getNightForSelectedDate)
 
   const inBedDuration = calculateTotalSleep(night, Value.InBed)
   const asleepDuration = calculateTotalSleep(night, Value.Asleep)
@@ -48,8 +51,8 @@ const useSleep = (): Hook => {
   }
 
   return {
-    windowStart,
-    windowEnd,
+    windowStart: target.windDownStart.toISOString(),
+    windowEnd: target.bedtime.toISOString(),
     night,
     inBedDuration,
     asleepDuration,

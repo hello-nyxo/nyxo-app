@@ -26,14 +26,14 @@ export function getAngle(dateTime: string): number {
 }
 
 export function getNightDuration(start: string, end: string): number {
-  return differenceInMinutes(new Date(start), new Date(end))
+  return differenceInMinutes(new Date(end), new Date(start))
 }
 
 export function getDurationString(start: string, end: string): string {
   const startDate = new Date(start)
   const endDate = new Date(end)
 
-  let minutes = differenceInMinutes(startDate, endDate)
+  let minutes = differenceInMinutes(endDate, startDate)
   const hours = Math.floor(minutes / 60)
   minutes -= hours * 60
 

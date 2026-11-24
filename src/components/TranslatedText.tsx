@@ -1,4 +1,4 @@
-import React, { memo, FC } from 'react'
+import { memo, FC } from 'react'
 import {
   Animated as Anim,
   Text,
@@ -7,11 +7,12 @@ import {
   TextStyle
 } from 'react-native'
 import Animated from 'react-native-reanimated'
+import { TranslateOptions } from 'i18n-js'
 import translate from '@config/i18n'
 
 interface Props extends TextProps {
   children?: string
-  variables?: I18n.TranslateOptions
+  variables?: TranslateOptions
   style?: TextStyle
   androidTranslation?: string
 }

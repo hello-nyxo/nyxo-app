@@ -1,22 +1,16 @@
 import { WIDTH } from '@helpers/Dimensions'
-import { useAppDispatch, useAppSelector } from '@hooks/redux'
 import useSleep from '@hooks/useSleep'
-import { toggleEditMode } from '@reducers/manual-sleep'
-import { toggleExplanationsModal } from '@reducers/modal'
-import colors from '@styles/colors'
+import { palette } from '@styles/themes'
 import { Value } from '@typings/Sleepdata'
-import React, { FC } from 'react'
+import { FC } from 'react'
 import Animated from 'react-native-reanimated'
 import Svg from 'react-native-svg'
 import styled from 'styled-components/native'
-import AddNightButton from './clock/AddNightButton'
 import ClockTimes from './clock/ClockTimes'
 import FallAsleepWindow from './clock/FallAsleepWindow'
-import InfoButton from './clock/InfoButton'
 import MinuteSticks from './clock/MinuteSticks'
 import SleepArc from './clock/SleepArc'
 import SleepTime from './clock/SleepTime'
-import Bedtime from './clock/Slider'
 import TranslatedText from './TranslatedText'
 
 const containerSize = WIDTH - 40
@@ -39,31 +33,22 @@ const Clock: FC = () => {
     bedStart,
     bedEnd
   } = useSleep()
-  const dispatch = useAppDispatch()
-  const date = useAppSelector((state) => state.calendar.selectedDay)
-  const editMode = useAppSelector((state) => state.manualSleep.editMode)
-
-  const toggleEditNightMode = () => {
-    dispatch(toggleEditMode(true))
-  }
-
-  const toggleInfo = () => {
-    dispatch(toggleExplanationsModal(true))
-  }
 
   return (
-    <Card>
-      <Title>STAT.TITLE</Title>
-      <Legend>
-        <LegendItem>
-          <LegendText adjustsFontSizeToFit>INBED</LegendText>
-          <Circle />
-        </LegendItem>
-        <LegendItem>
-          <LegendText adjustsFontSizeToFit>ASLEEP</LegendText>
-          <Ball />
-        </LegendItem>
-      </Legend>
+    <Card style={{ borderCurve: 'continuous' }}>
+      <HeaderRow>
+        <Title>STAT.TITLE</Title>
+        <Legend>
+          <LegendItem>
+            <Circle />
+            <LegendText>INBED</LegendText>
+          </LegendItem>
+          <LegendItem>
+            <Ball />
+            <LegendText>ASLEEP</LegendText>
+          </LegendItem>
+        </Legend>
+      </HeaderRow>
 
       <ClockContainer
         style={{ height: containerSize + 15, width: containerSize + 15 }}>
@@ -82,7 +67,7 @@ const Clock: FC = () => {
             value={Value.InBed}
             strokeWidth={12}
             outline
-            color={colors.darkBlue}
+            color={palette.violet}
             x={x}
             y={y}
             radius={inBedRadius}
@@ -91,7 +76,7 @@ const Clock: FC = () => {
             night={night}
             value={Value.Awake}
             strokeWidth={8}
-            color={colors.afternoonAccent}
+            color={palette.pink}
             x={x}
             y={y}
             radius={inBedRadius}
@@ -100,45 +85,26 @@ const Clock: FC = () => {
             night={night}
             value={Value.Asleep}
             strokeWidth={8}
-            color={colors.darkBlue}
+            color={palette.violet}
             x={x}
             y={y}
             radius={inBedRadius}
           />
 
-          {!editMode && (
-            <SleepTime
-              y={y}
-              x={x}
-              hasData={!!night}
-              timeInBed={inBedDuration}
-              timeAsleep={asleepDuration}
-              sleepStart={sleepStart}
-              sleepEnd={sleepEnd}
-              bedStart={bedStart}
-              bedEnd={bedEnd}
-            />
-          )}
-        </Svg>
-        {/* <NightRating day={selectedDay} x={x} /> */}
-        {editMode && (
-          <Bedtime
-            clockSize={containerSize}
-            toggleEditMode={toggleEditNightMode}
-            date={date}
+          <SleepTime
+            y={y}
+            x={x}
+            hasData={!!night}
+            timeInBed={inBedDuration}
+            timeAsleep={asleepDuration}
+            sleepStart={sleepStart}
+            sleepEnd={sleepEnd}
+            bedStart={bedStart}
+            bedEnd={bedEnd}
           />
-        )}
-        <AddNightButton onPress={toggleEditNightMode} />
-        <InfoButton onPress={toggleInfo} />
+        </Svg>
       </ClockContainer>
-      <InstructionsContainer>
-        {editMode && (
-          <Instructions>
-            Hello, here are instruction on how to use this feature. Select night
-            duration by dragging the handles
-          </Instructions>
-        )}
-      </InstructionsContainer>
+      {night.length === 0 && <EmptyNote>SLEEP_EMPTY_DAY</EmptyNote>}
     </Card>
   )
 }
@@ -147,12 +113,17 @@ export default Clock
 
 const Card = styled(Animated.View)`
   background-color: ${({ theme }) => theme.SECONDARY_BACKGROUND_COLOR};
-  box-shadow: ${({ theme }) => theme.SHADOW};
-  border-radius: 7px;
-  margin-top: 8px;
-  flex: 1;
+  border: 1px solid ${({ theme }) => theme.BORDER_COLOR};
+  border-radius: 20px;
+  padding: 18px 16px 12px;
+  align-items: stretch;
+`
+
+const HeaderRow = styled.View`
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  padding: 0px 4px;
 `
 
 const ClockContainer = styled.View`
@@ -160,28 +131,26 @@ const ClockContainer = styled.View`
   align-items: center;
   justify-content: center;
   padding: 5px;
-  flex: 1;
 `
 
 const Title = styled(TranslatedText)`
-  font-family: ${({ theme }) => theme.FONT_BOLD};
-  font-size: 15px;
-  position: absolute;
-  top: 10px;
-  left: 16px;
-  color: ${({ theme }) => theme.PRIMARY_TEXT_COLOR};
+  font-family: ${({ theme }) => theme.FONT_MEDIUM};
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
 `
 
 const Legend = styled.View`
-  right: 16px;
-  top: 10px;
-  position: absolute;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
 `
 
 const LegendItem = styled.View`
   flex-direction: row;
   align-items: center;
+  gap: 5px;
 `
 
 const Circle = styled.View`
@@ -199,22 +168,15 @@ const Ball = styled.View`
 `
 
 const LegendText = styled(TranslatedText)`
-  font-size: 10px;
-  margin-bottom: 2px;
-  width: 45px;
+  font-size: 11px;
   color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
   font-family: ${({ theme }) => theme.FONT_MEDIUM};
 `
 
-const InstructionsContainer = styled(Animated.View)`
-  padding: 0px 16px;
-  align-items: center;
-  justify-content: center;
-`
-
-const Instructions = styled(Animated.Text)`
+const EmptyNote = styled(TranslatedText)`
+  padding: 0px 0px 8px;
   text-align: center;
+  font-family: ${({ theme }) => theme.FONT_REGULAR};
   font-size: 13px;
-  font-family: ${({ theme }) => theme.FONT_MEDIUM};
   color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
 `

@@ -18,29 +18,19 @@ module.exports = function (api) {
             '.json'
           ],
           alias: {
-            '@actions': './src/store/actions',
             '@assets': './assets',
+            '@components': './src/components',
+            '@config': './src/config',
+            '@helpers': './src/helpers',
+            '@hooks': './src/hooks',
             '@reducers': './src/store/reducers',
             '@selectors': './src/store/selectors',
-            '@initial-states': './src/store/initial-states',
-            '@components': './src/components',
-            '@helpers': './src/helpers',
-            '@graphql': './src/graphql',
-            '@screens': './src/screens',
-            '@views': './src/views',
-            '@data-fetching': './src/data-fetching',
-            '@hooks': './src/hooks',
-            '@typings': './src/typings',
-            '@types': './src/Types',
             '@store': './src/store',
-            '@config': './src/config',
             '@styles': './src/styles',
-            '@API': './src/API',
-            'persist-queries': './src/store/persist-queries'
+            '@typings': './src/typings'
           }
         }
-      ],
-      'react-native-reanimated/plugin'
+      ]
     ]
   };
 };

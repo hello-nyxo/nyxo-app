@@ -1,5 +1,5 @@
 import rootReducer from '@reducers/root'
-import { configureStore, getDefaultMiddleware } from '@reduxjs/toolkit'
+import { configureStore } from '@reduxjs/toolkit'
 import {
   persistStore,
   persistReducer,
@@ -14,19 +14,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 const persistConfig = {
   key: 'root',
-  version: 1,
-  storage: AsyncStorage
+  version: 2,
+  storage: AsyncStorage,
+  // calendar should reopen on today, not a stale day
+  blacklist: ['calendar']
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
 
 export const store = configureStore({
   reducer: persistedReducer,
-  middleware: getDefaultMiddleware({
-    serializableCheck: {
-      ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER]
-    }
-  })
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER]
+      }
+    })
 })
 
 export const persistor = persistStore(store)

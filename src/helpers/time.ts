@@ -155,9 +155,10 @@ export function calculateEndTimeFromAngle(
   return { m, h: endCorrected }
 }
 
-export function calculateTimeFromAngleAM(
-  angle: number
-): { h: number; m: number } {
+export function calculateTimeFromAngleAM(angle: number): {
+  h: number
+  m: number
+} {
   const minutes = calculateMinutesFromAngle(angle)
   const h = Math.floor(minutes / 60) + 12
   const m = minutes - h * 60

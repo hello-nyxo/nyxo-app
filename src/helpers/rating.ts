@@ -1,9 +1,11 @@
 import { rating } from '../../assets/texts/rating'
 import colors from '../styles/colors'
 
-export default function getRating(
-  ratingValue?: number
-): { icon: string; text: string; color?: string } {
+export default function getRating(ratingValue?: number): {
+  icon: string
+  text: string
+  color?: string
+} {
   switch (ratingValue) {
     case rating.RATING_BAD_VALUE:
       return {
