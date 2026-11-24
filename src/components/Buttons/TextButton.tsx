@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { TouchableOpacity, ViewStyle } from 'react-native'
 import styled from 'styled-components/native'
 import colors from '../../styles/colors'

@@ -1,28 +1,20 @@
-import {
-  getGoToSleepWindowEnd,
-  getGoToSleepWindowStart
-} from '@selectors/insight-selectors/Insights'
-import { IconBold } from '@components/iconRegular'
-import { Column } from '@components/Primitives/Primitives'
+import { FC } from 'react'
+import styled, { useTheme } from 'styled-components/native'
+import GlassCard from '@components/GlassCard'
+import SfIcon from '@components/SfIcon'
 import TranslatedText from '@components/TranslatedText'
-import { ExpandingDot } from '@components/micro-interactions/FlatListPageIndicator'
 import {
   getFormattedDateOrPlaceholder,
   minutesToHoursString
 } from '@helpers/time'
-import React, { FC } from 'react'
-import Animated from 'react-native-reanimated'
-import styled from 'styled-components/native'
-import colors from '@styles/colors'
-import { WIDTH } from '@helpers/Dimensions'
 import useSleep from '@hooks/useSleep'
-import { useScrollHandler } from 'react-native-redash/lib/module/v1'
-import { useAppSelector } from '@hooks/redux'
 
-const pageWidth = WIDTH - 16 * 2 - 2 * 16
-
+/**
+ * The selected night at a glance: bed and wake times, durations, efficiency,
+ * plus tonight's real target window from the bedtime engine.
+ */
 const InsightsCard: FC = () => {
-  const { x: scrollX, scrollHandler } = useScrollHandler()
+  const theme = useTheme()
   const {
     bedStart,
     bedEnd,
@@ -30,222 +22,133 @@ const InsightsCard: FC = () => {
     sleepEnd,
     efficiency,
     inBedDuration,
-    asleepDuration
+    asleepDuration,
+    windowStart,
+    windowEnd
   } = useSleep()
-  const goToSleepWindowStart = useAppSelector(getGoToSleepWindowStart)
-  const goToSleepWindowEnd = useAppSelector(getGoToSleepWindowEnd)
-  const wentToBed = getFormattedDateOrPlaceholder(bedStart, 'H:mm')
-  const gotUp = getFormattedDateOrPlaceholder(bedEnd, 'H:mm')
-  const fellAsleep = getFormattedDateOrPlaceholder(sleepStart, 'H:mm')
-  const wokeUp = getFormattedDateOrPlaceholder(sleepEnd, 'H:mm')
-  const windowStart = getFormattedDateOrPlaceholder(
-    goToSleepWindowStart,
-    'H:mm'
-  )
-  const windowEnd = getFormattedDateOrPlaceholder(goToSleepWindowEnd, 'H:mm')
+
+  const stats = [
+    {
+      icon: 'bed.double.fill',
+      label: 'STAT.WENT_TO_BED',
+      value: getFormattedDateOrPlaceholder(bedStart ?? sleepStart, 'H:mm')
+    },
+    {
+      icon: 'sunrise.fill',
+      label: 'STAT.GOT_UP',
+      value: getFormattedDateOrPlaceholder(bedEnd ?? sleepEnd, 'H:mm')
+    },
+    {
+      icon: 'moon.zzz.fill',
+      label: 'STAT.SLEEP',
+      value: asleepDuration > 0 ? minutesToHoursString(asleepDuration) : '-'
+    },
+    {
+      icon: 'percent',
+      label: 'STAT.EFFICIENCY',
+      value: inBedDuration > 0 && asleepDuration > 0 ? efficiency : '-'
+    }
+  ]
 
   return (
-    <Container>
-      <Title>STAT.STATISTICS</Title>
+    <GlassCard>
+      <CardLabel>STAT.STATISTICS</CardLabel>
+      <Grid>
+        {stats.map((stat) => (
+          <Figure key={stat.label}>
+            <IconWrap style={{ borderCurve: 'continuous' }}>
+              <SfIcon name={stat.icon} size={15} tint={theme.accent} />
+            </IconWrap>
+            <FigureText>
+              <Value selectable>{stat.value}</Value>
+              <Description>{stat.label}</Description>
+            </FigureText>
+          </Figure>
+        ))}
+      </Grid>
 
-      <ScrollView
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        {...scrollHandler}>
-        <Page>
-          <Row>
-            <Figure>
-              <Icon
-                fill="none"
-                name="nightMoonBegin"
-                height="20"
-                width="20"
-                stroke={colors.darkBlue}
-              />
-              <Column>
-                <Value>{wentToBed}</Value>
-                <Description>STAT.WENT_TO_BED</Description>
-              </Column>
-            </Figure>
-
-            <Figure>
-              <Icon
-                fill="none"
-                name="nightMoonEnd"
-                height="20"
-                width="20"
-                stroke={colors.darkBlue}
-              />
-              <Column>
-                <Value>{gotUp}</Value>
-                <Description>STAT.GOT_UP</Description>
-              </Column>
-            </Figure>
-          </Row>
-
-          <Row>
-            <Figure>
-              <Icon
-                fill="none"
-                name="nightMoonEnd"
-                height="20"
-                width="20"
-                stroke={colors.asleepColor}
-              />
-              <Column>
-                <Value>{fellAsleep}</Value>
-                <Description>STAT.FELL_ASLEEP</Description>
-              </Column>
-            </Figure>
-
-            <Figure>
-              <Icon
-                fill="none"
-                name="nightMoonEnd"
-                height="20"
-                width="20"
-                stroke={colors.asleepColor}
-              />
-              <Column>
-                <Value>{wokeUp}</Value>
-                <Description>STAT.WOKE_UP</Description>
-              </Column>
-            </Figure>
-          </Row>
-        </Page>
-        <Page>
-          <Row>
-            <Figure>
-              <Icon fill="none" name="doubleBed" height="20" width="20" />
-              <Column>
-                <Value>{minutesToHoursString(inBedDuration)}</Value>
-                <Description>STAT.BED</Description>
-              </Column>
-            </Figure>
-
-            <Figure>
-              <Icon
-                fill="none"
-                name="percentage"
-                height="20"
-                width="20"
-                stroke="black"
-              />
-              <Column>
-                <Value>{efficiency}</Value>
-                <Description>STAT.EFFICIENCY</Description>
-              </Column>
-            </Figure>
-          </Row>
-
-          <Row>
-            <Figure>
-              <Icon
-                fill="none"
-                name="doubleBed"
-                height="20"
-                width="20"
-                stroke="black"
-              />
-              <Column>
-                <Value>{minutesToHoursString(asleepDuration)}</Value>
-                <Description>STAT.SLEEP</Description>
-              </Column>
-            </Figure>
-
-            <Figure>
-              <Icon
-                fill="none"
-                name="bedWindow"
-                height="20"
-                width="20"
-                stroke={colors.bedTimeColor}
-              />
-              <Column>
-                <Value>
-                  {windowStart} - {windowEnd}
-                </Value>
-                <Description>STAT.WINDOW</Description>
-              </Column>
-            </Figure>
-          </Row>
-        </Page>
-      </ScrollView>
-      <ScrollIndicator width={pageWidth} scrollX={scrollX} data={[0, 1]} />
-    </Container>
+      <WindowRow>
+        <SfIcon name="moon.stars.fill" size={14} tint={theme.accent} />
+        <WindowLabel>STAT.WINDOW</WindowLabel>
+        <WindowValue>
+          {getFormattedDateOrPlaceholder(windowStart, 'H:mm')}–
+          {getFormattedDateOrPlaceholder(windowEnd, 'H:mm')}
+        </WindowValue>
+      </WindowRow>
+    </GlassCard>
   )
 }
 
 export default InsightsCard
 
-const ScrollView = styled(Animated.ScrollView)`
-  flex: 1;
+const CardLabel = styled(TranslatedText)`
+  font-family: ${({ theme }) => theme.FONT_MEDIUM};
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
 `
 
-const Row = styled.View`
+const Grid = styled.View`
+  margin-top: 14px;
   flex-direction: row;
-  flex: 1;
-  width: 100%;
-  margin: 15px 0px;
-`
-
-const Page = styled.View`
-  flex: 1;
-  width: ${pageWidth}px;
-`
-
-const Container = styled.View`
-  flex: 1;
-  background-color: ${({ theme }) => theme.SECONDARY_BACKGROUND_COLOR};
-  border-radius: 7px;
-  margin: 8px 0px;
-  padding: 10px 16px;
-  box-shadow: ${({ theme }) => theme.SHADOW};
-`
-
-const Title = styled(TranslatedText)`
-  font-family: ${({ theme }) => theme.FONT_BOLD};
-  font-size: 15px;
-  color: ${({ theme }) => theme.PRIMARY_TEXT_COLOR};
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  row-gap: 16px;
 `
 
 const Figure = styled.View`
+  width: 50%;
   flex-direction: row;
   align-items: center;
-  flex: 1;
-  width: 100%;
-  margin-right: 20px;
+  gap: 10px;
 `
 
-const Icon = styled(IconBold).attrs(({ theme }) => ({
-  stroke: theme.SECONDARY_TEXT_COLOR
-}))`
-  margin-right: 10px;
+const IconWrap = styled.View`
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${({ theme }) => theme.accentSoft};
+`
+
+const FigureText = styled.View`
+  flex: 1;
 `
 
 const Value = styled.Text`
+  font-family: ${({ theme }) => theme.FONT_BOLD};
+  font-size: 17px;
+  font-variant: tabular-nums;
   color: ${({ theme }) => theme.PRIMARY_TEXT_COLOR};
-  font-family: ${({ theme }) => theme.FONT_MEDIUM};
-  font-size: 15px;
 `
 
 const Description = styled(TranslatedText)`
-  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
   font-family: ${({ theme }) => theme.FONT_REGULAR};
-  font-size: 13px;
+  font-size: 12px;
+  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
 `
 
-const ScrollIndicator = styled(ExpandingDot).attrs(() => ({
-  dotStyle: {
-    width: 5,
-    height: 5
-  }
-}))`
+const WindowRow = styled.View`
+  margin-top: 16px;
+  padding-top: 12px;
   flex-direction: row;
   align-items: center;
-  position: relative;
-  justify-content: center;
-  width: 100%;
+  gap: 8px;
+  border-top-width: 0.5px;
+  border-top-color: ${({ theme }) => theme.HAIRLINE_COLOR};
+`
+
+const WindowLabel = styled(TranslatedText)`
+  flex: 1;
+  font-family: ${({ theme }) => theme.FONT_REGULAR};
+  font-size: 14px;
+  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
+`
+
+const WindowValue = styled.Text`
+  font-family: ${({ theme }) => theme.FONT_BOLD};
+  font-size: 15px;
+  font-variant: tabular-nums;
+  color: ${({ theme }) => theme.accent};
 `

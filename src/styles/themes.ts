@@ -1,63 +1,71 @@
 import { StyleSheet } from 'react-native'
-import { isIphoneX, getStatusBarHeight } from 'react-native-iphone-x-helper'
 import { DefaultTheme } from 'styled-components'
-import colors from './colors'
 
-export const lightTheme: DefaultTheme = {
-  mode: 'light',
-  PRIMARY_BACKGROUND_COLOR: '#F1F1F1',
-  SECONDARY_BACKGROUND_COLOR: '#FFFFFF',
-  SECONDARY_BACKGROUND_COLOR_TRANSPARENT: 'rgba(255,255,255,0.3)',
+/**
+ * Nyxo's single visual world: a deep night-purple ground, violet accents,
+ * and one signature gradient (violet → pink → amber) reserved for primary
+ * CTAs, progress and hero line-art. Everything else stays flat.
+ */
+export const palette = {
+  background: '#0D0A1C',
+  surface: '#17122D',
+  surfaceRaised: '#201A3B',
+  border: 'rgba(178, 160, 255, 0.14)',
+  borderStrong: 'rgba(178, 160, 255, 0.28)',
 
-  PRIMARY_TEXT_COLOR: '#202125',
-  SECONDARY_TEXT_COLOR: '#5e6267',
-  ICON_COLOR: '#f7f8fb',
-  PRIMARY_BUTTON_COLOR: colors.darkBlue,
-  SECONDARY_BUTTON_COLOR: colors.darkBlue,
-  HAIRLINE_COLOR: '#C9C9CB',
-  GRADIENT: [
-    'rgba(255,255,255,0)',
-    'rgba(255,255,255,0)',
-    'rgba(255,255,255,1)'
-  ],
-  SHADOW: `1px 1px 5px rgba(32, 33, 37, 0.1)`,
-  accent: colors.darkBlue,
+  text: '#F4F1FF',
+  textSecondary: 'rgba(216, 208, 242, 0.7)',
+  textTertiary: 'rgba(216, 208, 242, 0.45)',
 
-  FONT_REGULAR: 'Montserrat-Regular',
-  FONT_MEDIUM: 'Montserrat-Medium',
-  FONT_BOLD: 'Montserrat-Bold',
+  violet: '#8B7CF6',
+  violetDeep: '#6D5DF6',
+  violetSoft: 'rgba(139, 124, 246, 0.16)',
+  pink: '#EC4899',
+  amber: '#F5A524',
+  success: '#5EE0A0',
+  danger: '#FF6B8A',
 
-  primaryBoneColer: '#E1E9EE',
-  SecondaryBoneColor: '#F2F8FC'
+  /** The signature gradient. CTAs, progress, hero art only. */
+  gradient: ['#8B5CF6', '#EC4899', '#F5A524'] as const,
+  /** Cooler two-stop for rings and small progress. */
+  gradientCool: ['#6D5DF6', '#B06AF7'] as const,
+  /** Hero ground */
+  heroGradient: ['#2A1F5E', '#160F35', '#0D0A1C'] as const,
+  heroOvertimeGradient: ['#4A1A3A', '#2A0F24', '#0D0A1C'] as const
 }
 
-export const darkTheme: DefaultTheme = {
+export const nightTheme: DefaultTheme = {
   mode: 'dark',
-  PRIMARY_BACKGROUND_COLOR: 'black',
-  SECONDARY_BACKGROUND_COLOR: '#161718',
-  SECONDARY_BACKGROUND_COLOR_TRANSPARENT: 'rgba(51,51,51,0.3)',
+  PRIMARY_BACKGROUND_COLOR: palette.background,
+  SECONDARY_BACKGROUND_COLOR: palette.surface,
+  SECONDARY_BACKGROUND_COLOR_TRANSPARENT: 'rgba(23, 18, 45, 0.6)',
+  SURFACE_RAISED: palette.surfaceRaised,
+  BORDER_COLOR: palette.border,
 
-  PRIMARY_TEXT_COLOR: 'white',
-  SECONDARY_TEXT_COLOR: 'rgba(255,255,255,0.75)',
-  ICON_COLOR: '#f7f8fb',
-  PRIMARY_BUTTON_COLOR: 'white',
-  SECONDARY_BUTTON_COLOR: 'white',
-  HAIRLINE_COLOR: '#C9C9CB',
-  GRADIENT: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,1)'],
-  SHADOW: ` 1px 1px 5px rgba(32, 33, 37, 0.1)`,
-  accent: '#4A5AEF',
+  PRIMARY_TEXT_COLOR: palette.text,
+  SECONDARY_TEXT_COLOR: palette.textSecondary,
+  TERTIARY_TEXT_COLOR: palette.textTertiary,
+  ICON_COLOR: palette.text,
+  PRIMARY_BUTTON_COLOR: palette.violet,
+  SECONDARY_BUTTON_COLOR: palette.violet,
+  HAIRLINE_COLOR: palette.border,
+  GRADIENT: ['rgba(13,10,28,0)', 'rgba(13,10,28,0)', 'rgba(13,10,28,1)'],
+  SHADOW: '0px 10px 26px rgba(5, 3, 16, 0.45)',
+  accent: palette.violet,
+  accentSoft: palette.violetSoft,
+  pink: palette.pink,
+  amber: palette.amber,
 
   FONT_REGULAR: 'Montserrat-Regular',
   FONT_MEDIUM: 'Montserrat-Medium',
   FONT_BOLD: 'Montserrat-Bold',
 
-  primaryBoneColer: '#121212',
-  SecondaryBoneColor: '#333333'
+  primaryBoneColer: palette.surface,
+  SecondaryBoneColor: palette.surfaceRaised
 }
 
 export const constants = {
-  hairlineWidth: StyleSheet.hairlineWidth,
-  iPhoneX: isIphoneX() ? getStatusBarHeight() : '0px'
+  hairlineWidth: StyleSheet.hairlineWidth
 }
 
 export const fonts = {

@@ -5,20 +5,15 @@
     "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "nyxo",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "fi.nyxo.app",
       "infoPlist": {
         "NSHealthShareUsageDescription": "Nyxo needs access to read your sleep data from Apple Health to track your sleep patterns.",
-        "NSHealthUpdateUsageDescription": "Nyxo needs access to save your sleep data to Apple Health."
+        "NSHealthUpdateUsageDescription": "Nyxo needs access to save your sleep data to Apple Health.",
+        "NSSupportsLiveActivities": true
       },
       "entitlements": {
         "com.apple.developer.healthkit": true,
@@ -35,7 +30,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": true,
       "intentFilters": [
         {
@@ -58,11 +52,8 @@
         }
       ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png",
-      "bundler": "metro"
-    },
     "plugins": [
+      "expo-router",
       "expo-localization",
       "expo-secure-store",
       "expo-font",
@@ -75,8 +66,14 @@
         }
       ],
       "expo-asset",
-      "expo-web-browser"
+      "@kingstinct/react-native-healthkit",
+      "@bacons/apple-targets",
+      "@react-native-community/datetimepicker"
     ],
+    "experiments": {
+      "reactCompiler": true,
+      "typedRoutes": true
+    },
     "extra": {
       "eas": {
         "projectId": "your-project-id"

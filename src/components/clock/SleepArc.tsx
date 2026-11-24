@@ -1,6 +1,6 @@
 import { describeArc } from '@helpers/geometry'
 import { getAngleAM } from '@helpers/sleep/sleep'
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { G, Path } from 'react-native-svg'
 import { Night, Value } from '@typings/Sleepdata'
 import styled from 'styled-components/native'

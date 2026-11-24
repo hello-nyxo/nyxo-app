@@ -1,4 +1,3 @@
-import * as React from 'react'
 import {
   Circle,
   G,
@@ -23,9 +22,6 @@ const defaultProps = {
 export enum Icon {
   settingsLight = 'settingsLight',
   settingsBold = 'settingsLight'
-}
-interface icons {
-  any: Icon
 }
 
 export const icons = {

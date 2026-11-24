@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { ViewStyle } from 'react-native'
 import SvgIcon from './SvgIcon'
 

@@ -1,6 +1,11 @@
 import { HealthKitSleepResponse, Night, Value } from '@typings/Sleepdata'
 import { parse } from 'date-fns'
-import { formatHealthKitResponse } from '../health-kit-helper'
+import {
+  formatHealthKitResponse,
+  formatHKSample,
+  HKSleepSample,
+  sleepAnalysisValueToValue
+} from '../health-kit-helper'
 
 const hkSampleMock: HealthKitSleepResponse = {
   sourceId: 'nyxo',
@@ -32,5 +37,36 @@ const expectedNight: Night = {
 describe('HealtKit helper', () => {
   it(`formatHealthKitResponse() should handle formatting healthkit api response`, () => {
     expect(formatHealthKitResponse(hkSampleMock)).toEqual(expectedNight)
+  })
+
+  it('formatHKSample() formats a @kingstinct/react-native-healthkit sample', () => {
+    const sample: HKSleepSample = {
+      uuid: 'uuid-1',
+      value: 3, // asleepCore
+      startDate: new Date('2026-08-30T21:30:00.000Z'),
+      endDate: new Date('2026-08-31T05:00:00.000Z'),
+      sourceRevision: {
+        source: { name: 'Apple Watch', bundleIdentifier: 'com.apple.health' }
+      }
+    }
+
+    expect(formatHKSample(sample)).toEqual({
+      id: 'uuid-1',
+      sourceId: 'com.apple.health',
+      sourceName: 'Apple Watch',
+      value: Value.Asleep,
+      startDate: '2026-08-30T21:30:00.000Z',
+      endDate: '2026-08-31T05:00:00.000Z',
+      totalDuration: 450
+    })
+  })
+
+  it('sleepAnalysisValueToValue() maps every HK stage', () => {
+    expect(sleepAnalysisValueToValue(0)).toBe(Value.InBed)
+    expect(sleepAnalysisValueToValue(1)).toBe(Value.Asleep)
+    expect(sleepAnalysisValueToValue(2)).toBe(Value.Awake)
+    expect(sleepAnalysisValueToValue(3)).toBe(Value.Asleep)
+    expect(sleepAnalysisValueToValue(4)).toBe(Value.Asleep)
+    expect(sleepAnalysisValueToValue(5)).toBe(Value.Asleep)
   })
 })

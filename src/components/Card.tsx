@@ -2,7 +2,7 @@ import React, { FC, memo, ReactNode } from 'react'
 import styled from 'styled-components/native'
 
 type Props = {
-  children?: JSX.Element[] | JSX.Element | null | ReactNode
+  children?: React.JSX.Element[] | React.JSX.Element | null | ReactNode
 }
 
 const Card: FC<Props> = ({ children }) => (

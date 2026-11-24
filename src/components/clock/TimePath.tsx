@@ -1,5 +1,5 @@
 import { describeArc } from '@helpers/geometry'
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { Path } from 'react-native-svg'
 
 interface TimePathProps {

@@ -1,4 +1,4 @@
-import React, { FC, memo } from 'react'
+import { FC, memo } from 'react'
 import styled from 'styled-components/native'
 import { fonts } from '../styles/themes'
 import { IconBold } from './iconRegular'

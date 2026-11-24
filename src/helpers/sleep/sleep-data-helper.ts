@@ -1,4 +1,3 @@
-import { NightValue } from '@API'
 import { Day, Night, Value } from '@typings/Sleepdata'
 import {
   addHours,
@@ -41,9 +40,7 @@ export function findEndTime(nights: Night[], value: Value): string {
   return new Date(nightStartTime.endDate).toISOString()
 }
 
-export function calculateBedtimeWindow(
-  lastSevenDays: Day[]
-): {
+export function calculateBedtimeWindow(lastSevenDays: Day[]): {
   goToSleepWindowStart: string
   goToSleepWindowCenter: string
   goToSleepWindowEnd: string
@@ -126,9 +123,7 @@ export function getAverageOfTimes(days: Day[]): number {
   return averageBedTime
 }
 
-export function calculateSocialJetlag(
-  lastSevenDays: Day[]
-): {
+export function calculateSocialJetlag(lastSevenDays: Day[]): {
   weekDayAverage: string
   weekendDayAverage: string
 } {
@@ -193,17 +188,4 @@ export const calculateEfficiency = (
   }
 
   return `${Math.round((totalBedTime / totalSleepTime) * 100)} %`
-}
-
-export const convertNightValue = (value: Value): NightValue => {
-  switch (value) {
-    case Value.Asleep:
-      return NightValue.Asleep
-    case Value.Awake:
-      return NightValue.Awake
-    case Value.InBed:
-      return NightValue.InBed
-    default:
-      return NightValue.InBed
-  }
 }

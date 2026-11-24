@@ -1,17 +1,66 @@
 import { WIDTH } from '@helpers/Dimensions'
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { ViewStyle } from 'react-native'
-import Animated, { interpolate } from 'react-native-reanimated'
+import Animated, {
+  SharedValue,
+  interpolate,
+  useAnimatedStyle,
+  Extrapolation
+} from 'react-native-reanimated'
 import styled from 'styled-components/native'
 
 export type Props = {
   data: Array<unknown>
-  scrollX: Animated.Value<number>
+  scrollX: SharedValue<number>
   style?: ViewStyle
   dotStyle?: ViewStyle
   inActiveDotOpacity?: number
   expandingDotWidth?: number
   width?: number
+}
+
+type DotProps = {
+  index: number
+  scrollX: SharedValue<number>
+  width: number
+  dotStyle?: ViewStyle
+  inActiveDotOpacity: number
+  expandingDotWidth: number
+  dotWidth: number
+}
+
+const AnimatedDot: FC<DotProps> = ({
+  index,
+  scrollX,
+  width,
+  dotStyle,
+  inActiveDotOpacity,
+  expandingDotWidth,
+  dotWidth
+}) => {
+  const animatedStyle = useAnimatedStyle(() => {
+    const inputRange = [(index - 1) * width, index * width, (index + 1) * width]
+
+    const opacity = interpolate(
+      scrollX.value,
+      inputRange,
+      [inActiveDotOpacity, 1, inActiveDotOpacity],
+      Extrapolation.CLAMP
+    )
+    const widthValue = interpolate(
+      scrollX.value,
+      inputRange,
+      [dotWidth, expandingDotWidth, dotWidth],
+      Extrapolation.CLAMP
+    )
+
+    return {
+      opacity,
+      width: widthValue
+    }
+  })
+
+  return <Dot style={[dotStyle, animatedStyle]} />
 }
 
 export const ExpandingDot: FC<Props> = ({
@@ -31,42 +80,18 @@ export const ExpandingDot: FC<Props> = ({
 
   return (
     <Container style={style}>
-      {data.map((_, index: number) => {
-        const inputRange = [
-          (index - 1) * width,
-          index * width,
-          (index + 1) * width
-        ]
-
-        const opacity = interpolate(scrollX, {
-          inputRange,
-          outputRange: [
-            defaultProps.inActiveDotOpacity,
-            1,
-            defaultProps.inActiveDotOpacity
-          ],
-          extrapolateRight: Animated.Extrapolate.CLAMP,
-          extrapolateLeft: Animated.Extrapolate.CLAMP
-        })
-        const expand = interpolate(scrollX, {
-          inputRange,
-          outputRange: [
-            defaultProps.dotWidth,
-            defaultProps.expandingDotWidth,
-            defaultProps.dotWidth
-          ],
-          extrapolateRight: Animated.Extrapolate.CLAMP,
-          extrapolateLeft: Animated.Extrapolate.CLAMP
-        })
-
-        return (
-          <Dot
-            // eslint-disable-next-line react/no-array-index-key
-            key={`dot-${index}`}
-            style={[dotStyle, { width: expand }, { opacity }]}
-          />
-        )
-      })}
+      {data.map((_, index: number) => (
+        <AnimatedDot
+          key={`dot-${index}`}
+          index={index}
+          scrollX={scrollX}
+          width={width}
+          dotStyle={dotStyle}
+          inActiveDotOpacity={defaultProps.inActiveDotOpacity}
+          expandingDotWidth={defaultProps.expandingDotWidth}
+          dotWidth={defaultProps.dotWidth}
+        />
+      ))}
     </Container>
   )
 }

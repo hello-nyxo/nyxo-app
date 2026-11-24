@@ -1,9 +1,9 @@
 import { setHours, setMinutes, format } from 'date-fns'
-import React, { FC, memo } from 'react'
+import { FC, memo } from 'react'
 import { G, Text as SVGText } from 'react-native-svg'
 import styled from 'styled-components/native'
 import translate from '@config/i18n'
-import colors from '../../styles/colors'
+import { palette } from '@styles/themes'
 
 type Props = {
   x: number
@@ -93,7 +93,7 @@ const SleepTime: FC<Props> = ({
         textLength={100}
         alignmentBaseline="central"
         fontSize="13"
-        fill={colors.darkBlue}>
+        fill={palette.textSecondary}>
         {string}
       </SVGText>
 
