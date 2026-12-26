@@ -1,47 +1,32 @@
-import { setRequestLocale } from "next-intl/server";
-import { getPrivacy } from "@/lib/markdown";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
+import { inbox } from "@/lib/launch";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "PREVIEW" });
   return generatePageMetadata({
-    title: "Privacy Policy",
-    description:
-      "SleepCircle Oy built the Nyxo app as a Freemium app. This page informs visitors regarding our policies with the collection, use, and disclosure of Personal Information.",
-    path: "/privacy",
+    title: t("privacy_TITLE"),
+    description: t("notice"),
     locale,
+    path: "/privacy",
   });
 }
 
-export default async function PrivacyPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function Preview({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const privacy = await getPrivacy();
-
+  const t = await getTranslations("PREVIEW");
   return (
-    <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-      <h1 className="text-4xl sm:text-5xl font-serif font-semibold text-brand-deep mb-12">
-        {privacy?.title || "Privacy Policy"}
-      </h1>
-      {privacy && (
-        <div
-          className="prose max-w-none text-text-primary leading-relaxed
-            [&>p]:text-base [&>p]:leading-7 [&>p]:mb-4
-            [&>h2]:text-xl [&>h2]:font-serif [&>h2]:mt-8 [&>h2]:mb-3
-            [&>h3]:text-lg [&>h3]:font-serif [&>h3]:mt-6 [&>h3]:mb-2
-            [&>ul]:mb-4 [&>ol]:mb-4
-          "
-          dangerouslySetInnerHTML={{ __html: privacy.content }}
-        />
-      )}
+    <section className="ny-width ny-paper">
+      <h1>{t("privacy_TITLE")}</h1>
+      <p>{t("notice")}</p>
+      <p>{t("privacy1")}</p>
+      <p>{t("privacy2")}</p>
+      <p>{t("privacy3")}</p>
+      <a href={"mailto:" + inbox}>{inbox}</a>
     </section>
   );
 }

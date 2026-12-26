@@ -168,6 +168,7 @@ export default async function BlogPostPage({
             </Link>
           </p>
         </div>
+        <Link href="/" className="ny-action">{t("LAUNCH.plan")}</Link>
       </article>
 
       {/* Related Posts */}

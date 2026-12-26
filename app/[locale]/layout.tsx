@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { routing } from "@/lib/i18n/routing";
 import { getWeeks, getLessons, getHabits, getAuthors, getQuestionnaires } from "@/lib/contentful";
-import { normalizeImageUrl } from "@/lib/contentful";
 import { getAllPosts } from "@/lib/markdown";
 import { type SearchableItem } from "@/components/CommandPalette";
-import { Analytics } from "@vercel/analytics/react";
-import Script from "next/script";
+import Analytics from "@/components/Analytics";
 import LazyCommandPalette from "@/components/LazyCommandPalette";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -64,41 +62,6 @@ export default async function LocaleLayout({
   ]);
 
   const t = await getTranslations({ locale });
-
-  // Contentful order 1 is the Introduction; orders 2..5 are Weeks 1..4.
-  const navWeeks = weeks.map((w) => {
-    const f = w.fields as Record<string, unknown>;
-    const cover = f.coverPhoto as { fields: { file: { url: string } } } | undefined;
-    const order = Number(f.order) || 0;
-    return {
-      name: f.weekName as string,
-      slug: f.slug as string,
-      label: order <= 1 ? (f.weekName as string) : t("WEEK_NUMBER", { order: order - 1 }),
-      image: normalizeImageUrl(cover?.fields?.file?.url),
-    };
-  });
-
-  const navLessons = lessons.slice(0, 5).map((l) => {
-    const f = l.fields as Record<string, unknown>;
-    return {
-      name: f.lessonName as string,
-      slug: f.slug as string,
-    };
-  });
-
-  const navHabits = habits.slice(0, 5).map((h) => {
-    const f = h.fields as Record<string, unknown>;
-    return {
-      name: f.title as string,
-      slug: f.slug as string,
-      period:
-        f.period === "MORNING"
-          ? t("MORNING")
-          : f.period === "AFTERNOON"
-            ? t("AFTERNOON")
-            : t("EVENING"),
-    };
-  });
 
   const blogPosts = getAllPosts(locale);
 
@@ -176,11 +139,7 @@ export default async function LocaleLayout({
           >
             {t("NAVIGATION.SKIP_TO_CONTENT")}
           </a>
-          <Header
-            navWeeks={navWeeks}
-            navLessons={navLessons}
-            navHabits={navHabits}
-          />
+          <Header />
           <main id="main-content" tabIndex={-1} className="min-h-[100dvh] overflow-x-clip outline-none">
             {children}
           </main>
@@ -188,13 +147,6 @@ export default async function LocaleLayout({
           <Footer />
           <Analytics />
         </NextIntlClientProvider>
-        {/* Self-hosted Umami at stats.perttu.dev */}
-        <Script
-          src="https://stats.perttu.dev/p.js"
-          data-website-id="8f0ebc97-8d98-4cba-8244-c0d2d34cd5e6"
-          data-domains="nyxo.app,www.nyxo.app"
-          strategy="afterInteractive"
-        />
       </body>
     </html>
   );

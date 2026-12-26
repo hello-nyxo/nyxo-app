@@ -174,11 +174,11 @@ export function generateArticleJsonLd({
     ...((dateModified || datePublished) && {
       dateModified: dateModified || datePublished,
     }),
-    author: authorSlug
+    author: author !== SITE_NAME
       ? {
           "@type": "Person",
           name: author,
-          url: localizedUrl(locale ?? routing.defaultLocale, `/coaching/authors/${authorSlug}`),
+          ...(authorSlug && { url: localizedUrl(locale ?? routing.defaultLocale, `/coaching/authors/${authorSlug}`) }),
         }
       : {
           "@type": "Organization",
@@ -310,7 +310,7 @@ export function generateWebSiteJsonLd(description?: string) {
     name: SITE_NAME,
     url: SITE_URL,
     inLanguage: routing.locales,
-    description: description ?? "A free, science-backed sleep coaching program",
+    description: description ?? "Bedtime planning and sleep habits",
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
   };
 }

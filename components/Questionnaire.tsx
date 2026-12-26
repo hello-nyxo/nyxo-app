@@ -32,7 +32,6 @@ export interface QuestionnaireProps {
 
 export default function Questionnaire({
   title,
-  description,
   questions,
   results,
 }: QuestionnaireProps) {

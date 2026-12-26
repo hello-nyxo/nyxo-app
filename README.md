@@ -1,51 +1,28 @@
-# Nyxo Website
+# Nyxo website
 
-The website that powers [nyxo.app](https://nyxo.app). Built with:
+Next.js 16, Bun, Tailwind and next-intl. English is served at / and Finnish at /fi.
+Use Node 22 and Bun. Run `bun install --frozen-lockfile`, then `bun dev`. For a
+local production check use `bun run build` then `bun run start -H localhost`.
 
-- [Next.js 15](https://nextjs.org/) (App Router)
-- [Tailwind CSS 4](https://tailwindcss.com/)
-- [next-intl](https://next-intl.dev/) (i18n — en, fi, es, de, sv, fr)
-- [Contentful](https://www.contentful.com/) (coaching content)
-- [Bun](https://bun.sh/) (package manager)
+## Public boundary
 
-## Quick Start
+The blog is rendered from Markdown. The coaching library, author pages and search use published Contentful entries. Set CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN on the server. Keep tokens, exports and generated pages out of Git. The public course is available to read in English and Finnish. Nyxo Pro adds guided use inside the app.
 
-### 1. Install dependencies
+The consumer planner shows the latest start for an episode that ends by wind-down. It calculates seven evenings locally and offers an optional
+.ics file containing seven wind-down reminders. Visitors choose whether to
+import it. A download does not establish that the visitor imported anything.
+Never include sleep times or calendar information in analytics or contact links.
 
-```sh
-bun install
-```
-
-### 2. Set up environment variables
-
-Create a `.env.local` file in the project root:
-
-```
-CONTENTFUL_SPACE_ID=YOUR_KEY
-CONTENTFUL_ACCESS_TOKEN=YOUR_KEY
-CONTENTFUL_ENVIRONMENT=YOUR_ENVIRONMENT
-```
-
-For development you can use the public testing environment:
-
-```
-CONTENTFUL_SPACE_ID=2bj8pq0ood89
-CONTENTFUL_ACCESS_TOKEN=7yCg2oVBg-kQAhPrNTI0935HDiUJ7FYlUyIwM3Tspgg
-CONTENTFUL_ENVIRONMENT=public
-```
-
-### 3. Start the dev server
-
-```sh
-bun dev
-```
-
-The site will be running at `http://localhost:3000`.
+Contact actions open a draft in the visitor's mail app. Set NEXT_PUBLIC_NYXO_CONTACT
+to a monitored public mailbox before building. The fallback is the author address
+in package.json. An opened draft is not a lead. Record only received requests.
+Fenrir Digital Oy is the selected seller. Verify the terms, privacy notice,
+analytics and prices before release.
 
 ## Contributing
 
-Contributions are welcome! This includes blog posts, translations, data visualizations, and new features.
-
-## License
-
-MIT
+Update both languages, add a Vitest case for changed calculations and attach small
+and large screen screenshots. Run `bun run test`, `bun run lint` and `bun run build`.
+Do not commit credentials, private content, customer data or build artifacts.
+The site code retains its MIT notice and upstream attribution. The mobile app is
+GPL-3.0. No rights to proprietary course material are granted by the website code.

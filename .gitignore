@@ -34,3 +34,12 @@ dist/
 
 # Local Codex config (can hold tokens)
 .codex/
+
+*.tsbuildinfo
+*.p8
+*.pem
+*.key
+**/coaching-content.json
+**/coaching/content.json
+*.p12
+*service-account*.json

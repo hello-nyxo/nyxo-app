@@ -58,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: Entry[] = [
     ...localized(everywhere("/"), { changeFrequency: "weekly", priority: 1 }),
+    ...localized(everywhere("/partners"), { changeFrequency: "weekly", priority: 0.9 }),
     ...localized(everywhere("/coaching"), { changeFrequency: "weekly", priority: 0.9 }),
     ...localized(everywhere("/sleep"), { changeFrequency: "weekly", priority: 0.9 }),
     ...localized(everywhere("/blog"), { changeFrequency: "weekly", priority: 0.8 }),

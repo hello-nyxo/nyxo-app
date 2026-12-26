@@ -26,17 +26,6 @@ export interface ContentfulEntry {
   [key: string]: unknown;
 }
 
-/** Cast Contentful SDK entries to our generic shape. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function asEntries(items: any[]): ContentfulEntry[] {
-  return items as ContentfulEntry[];
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function asEntry(item: any): ContentfulEntry {
-  return item as ContentfulEntry;
-}
-
 /** Escape HTML special characters to prevent XSS */
 function escapeHtml(str: string): string {
   return str
@@ -52,163 +41,80 @@ export function normalizeImageUrl(url?: string): string | undefined {
   return url.startsWith("//") ? `https:${url}` : url;
 }
 
-export async function getWeeks(locale?: string): Promise<ContentfulEntry[]> {
-  try {
-    const client = getClient();
-    if (!client) return [];
-    const entries = await client.getEntries({
-      content_type: "coachingWeek",
-      order: ["fields.order"],
-      include: 2,
-      locale: contentfulLocale(locale),
-    });
-    return asEntries(entries.items);
-  } catch (err) {
-    console.warn("Failed to fetch weeks from Contentful", err);
+// Each build worker shares in-flight reads across routes. Cache only the
+// bounded set of published collections, never arbitrary visitor slugs.
+const collections = new Map<string, {
+  expires: number;
+  result: Promise<ContentfulEntry[]>;
+}>();
+
+async function published(type: string, locale?: string): Promise<ContentfulEntry[]> {
+  const client = getClient();
+  if (!client) {
+    if (process.env.VERCEL_ENV === "production") throw new Error("Missing Contentful delivery configuration");
     return [];
   }
+  const language = contentfulLocale(locale);
+  const key = type + ":" + language;
+  const cached = collections.get(key);
+  if (cached && cached.expires > Date.now()) return cached.result;
+  const result = (async () => {
+    const entries: ContentfulEntry[] = [];
+    for (;;) {
+      const page = await client.getEntries({
+        content_type: type,
+        locale: language,
+        include: type === "author" || type === "metalesson" ? 2 : 3,
+        ...(type === "coachingWeek" ? { order: ["fields.order"] as "fields.order"[] } : {}),
+        limit: 100,
+        skip: entries.length,
+      });
+      entries.push(...(page.items as unknown as ContentfulEntry[]));
+      if (entries.length >= page.total) break;
+      if (!page.items.length) throw new Error("Incomplete collection");
+    }
+    if (!entries.length && type === "lesson") throw new Error("No published lessons");
+    return entries;
+  })().catch(() => {
+    collections.delete(key);
+    throw new Error("Could not load published " + key);
+  });
+  collections.set(key, { expires: Date.now() + 300_000, result });
+  return result;
 }
 
-export async function getWeekBySlug(
-  slug: string,
-  locale?: string
-): Promise<ContentfulEntry | null> {
-  try {
-    const client = getClient();
-    if (!client) return null;
-    const entries = await client.getEntries({
-      content_type: "coachingWeek",
-      "fields.slug": slug,
-      include: 3,
-      locale: contentfulLocale(locale),
-    });
-    return asEntry(entries.items[0]) || null;
-  } catch {
-    return null;
-  }
+export const getWeeks = (locale?: string) => published("coachingWeek", locale);
+export const getLessons = (locale?: string) => published("lesson", locale);
+export const getHabits = (locale?: string) => published("habit", locale);
+export const getQuestionnaires = (locale?: string) => published("questionnaire", locale);
+export const getMetalessons = (locale?: string) => published("metalesson", locale);
+
+function bySlug(list: ContentfulEntry[], slug: string) {
+  return list.find((entry) => entry.fields.slug === slug) ?? null;
 }
 
-export async function getLessons(locale?: string): Promise<ContentfulEntry[]> {
-  try {
-    const client = getClient();
-    if (!client) return [];
-    const entries = await client.getEntries({
-      content_type: "lesson",
-      include: 2,
-      limit: 100,
-      locale: contentfulLocale(locale),
-    });
-    return asEntries(entries.items);
-  } catch {
-    console.warn("Failed to fetch lessons from Contentful");
-    return [];
-  }
+export async function getWeekBySlug(slug: string, locale?: string) {
+  return bySlug(await getWeeks(locale), slug);
 }
 
-export async function getLessonBySlug(
-  slug: string,
-  locale?: string
-): Promise<ContentfulEntry | null> {
-  try {
-    const client = getClient();
-    if (!client) return null;
-    const cfLocale = contentfulLocale(locale);
-    const entries = await client.getEntries({
-      content_type: "lesson",
-      "fields.slug": slug,
-      include: 3,
-      locale: cfLocale,
-    });
-    if (entries.items[0]) return asEntry(entries.items[0]);
-
-    // Slug is localized — the slug may belong to the other locale.
-    // Try finding it via the other locale, then re-fetch with the correct one.
-    const otherLocale = cfLocale === "fi-FI" ? "en-US" : "fi-FI";
-    const otherEntries = await client.getEntries({
-      content_type: "lesson",
-      "fields.slug": slug,
-      locale: otherLocale,
-    });
-    if (!otherEntries.items[0]) return null;
-
-    const entryId = otherEntries.items[0].sys.id;
-    return asEntry(await client.getEntry(entryId, { include: 3, locale: cfLocale }));
-  } catch {
-    return null;
-  }
+export async function getLessonBySlug(slug: string, locale?: string) {
+  const lessons = await getLessons(locale);
+  const match = bySlug(lessons, slug);
+  if (match) return match;
+  const other = bySlug(await getLessons(locale === "fi" ? "en" : "fi"), slug);
+  return other ? lessons.find((entry) => entry.sys.id === other.sys.id) ?? null : null;
 }
 
-export async function getHabits(locale?: string): Promise<ContentfulEntry[]> {
-  try {
-    const client = getClient();
-    if (!client) return [];
-    const entries = await client.getEntries({
-      content_type: "habit",
-      include: 2,
-      limit: 100,
-      locale: contentfulLocale(locale),
-    });
-    return asEntries(entries.items);
-  } catch {
-    console.warn("Failed to fetch habits from Contentful");
-    return [];
-  }
+export async function getHabitBySlug(slug: string, locale?: string) {
+  return bySlug(await getHabits(locale), slug);
 }
 
-export async function getHabitBySlug(
-  slug: string,
-  locale?: string
-): Promise<ContentfulEntry | null> {
-  try {
-    const client = getClient();
-    if (!client) return null;
-    const entries = await client.getEntries({
-      content_type: "habit",
-      "fields.slug": slug,
-      include: 3,
-      locale: contentfulLocale(locale),
-    });
-    return asEntry(entries.items[0]) || null;
-  } catch {
-    return null;
-  }
+export async function getQuestionnaireBySlug(slug: string, locale?: string) {
+  return bySlug(await getQuestionnaires(locale), slug);
 }
 
-export async function getQuestionnaires(
-  locale?: string
-): Promise<ContentfulEntry[]> {
-  try {
-    const client = getClient();
-    if (!client) return [];
-    const entries = await client.getEntries({
-      content_type: "questionnaire",
-      include: 3,
-      locale: contentfulLocale(locale),
-    });
-    return asEntries(entries.items);
-  } catch {
-    console.warn("Failed to fetch questionnaires from Contentful");
-    return [];
-  }
-}
-
-export async function getQuestionnaireBySlug(
-  slug: string,
-  locale?: string
-): Promise<ContentfulEntry | null> {
-  try {
-    const client = getClient();
-    if (!client) return null;
-    const entries = await client.getEntries({
-      content_type: "questionnaire",
-      "fields.slug": slug,
-      include: 3,
-      locale: contentfulLocale(locale),
-    });
-    return asEntry(entries.items[0]) || null;
-  } catch {
-    return null;
-  }
+export async function getMetalessonBySlug(slug: string, locale?: string) {
+  return bySlug(await getMetalessons(locale), slug);
 }
 
 /**
@@ -222,37 +128,12 @@ function isVisibleAuthor(entry: ContentfulEntry | undefined): boolean {
   return Boolean(entry) && !HIDDEN_AUTHOR_SLUGS.has(String(entry!.fields?.slug));
 }
 
-export async function getAuthors(): Promise<ContentfulEntry[]> {
-  try {
-    const client = getClient();
-    if (!client) return [];
-    const entries = await client.getEntries({
-      content_type: "author",
-      include: 2,
-    });
-    return asEntries(entries.items).filter(isVisibleAuthor);
-  } catch {
-    console.warn("Failed to fetch authors from Contentful");
-    return [];
-  }
+export async function getAuthors() {
+  return (await published("author")).filter(isVisibleAuthor);
 }
 
-export async function getAuthorBySlug(
-  slug: string
-): Promise<ContentfulEntry | null> {
-  try {
-    const client = getClient();
-    if (!client) return null;
-    const entries = await client.getEntries({
-      content_type: "author",
-      "fields.slug": slug,
-      include: 2,
-    });
-    const author = asEntry(entries.items[0]);
-    return isVisibleAuthor(author) ? author : null;
-  } catch {
-    return null;
-  }
+export async function getAuthorBySlug(slug: string) {
+  return bySlug(await getAuthors(), slug);
 }
 
 export async function getAllAuthorSlugs(): Promise<string[]> {
@@ -405,58 +286,11 @@ export function richTextToPlain(richTextDocument: unknown): string {
  * Lesson slugs are localised, so the Finnish twin of `/coaching/lessons/a` is
  * not `/fi/coaching/lessons/a`. Returns both slugs for one entry.
  */
-export async function getLessonSlugsById(
-  entryId: string
-): Promise<{ en?: string; fi?: string }> {
-  try {
-    const client = getClient();
-    if (!client) return {};
-    const [en, fi] = await Promise.all([
-      client.getEntry(entryId, { locale: "en-US" }),
-      client.getEntry(entryId, { locale: "fi-FI" }),
-    ]);
-    return {
-      en: (en.fields.slug as string) || undefined,
-      fi: (fi.fields.slug as string) || undefined,
-    };
-  } catch {
-    return {};
-  }
-}
-
-export async function getMetalessons(locale?: string): Promise<ContentfulEntry[]> {
-  try {
-    const client = getClient();
-    if (!client) return [];
-    const entries = await client.getEntries({
-      content_type: "metalesson",
-      include: 2,
-      locale: contentfulLocale(locale),
-    });
-    return asEntries(entries.items);
-  } catch {
-    console.warn("Failed to fetch metalessons from Contentful");
-    return [];
-  }
-}
-
-export async function getMetalessonBySlug(
-  slug: string,
-  locale?: string
-): Promise<ContentfulEntry | null> {
-  try {
-    const client = getClient();
-    if (!client) return null;
-    const entries = await client.getEntries({
-      content_type: "metalesson",
-      "fields.slug": slug,
-      include: 2,
-      locale: contentfulLocale(locale),
-    });
-    return asEntry(entries.items[0]) || null;
-  } catch {
-    return null;
-  }
+export async function getLessonSlugsById(entryId: string) {
+  const slug = (entries: ContentfulEntry[]) =>
+    entries.find((entry) => entry.sys.id === entryId)?.fields.slug as string | undefined;
+  const [en, fi] = await Promise.all([getLessons("en"), getLessons("fi")]);
+  return { en: slug(en), fi: slug(fi) };
 }
 
 export function renderRichText(richTextDocument: unknown): string {

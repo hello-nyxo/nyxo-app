@@ -4,11 +4,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://nyxo.app"),
   title: {
-    default: "Nyxo – Free Science-Backed Sleep Coaching",
+    default: "Nyxo – Bedtime planner",
     template: "%s – Nyxo",
   },
   description:
-    "A free, science-backed sleep coaching program: lessons, daily habits and quizzes written with sleep researchers from the University of Helsinki.",
+    "Plan your evening with Nyxo. Explore sleep habits, the upcoming iPhone app and workshop follow-ups for coaches.",
   applicationName: "Nyxo",
   icons: {
     icon: "/images/icon.jpg",
