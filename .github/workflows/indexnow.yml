@@ -1,0 +1,45 @@
+name: IndexNow
+
+# Tells Bing and the other IndexNow search engines which pages changed.
+# Runs after every production deploy, plus daily to catch content that changes
+# without one. The hashes from the last run live in the Actions cache.
+on:
+  repository_dispatch:
+    types:
+      - vercel.deployment.promoted
+  schedule:
+    - cron: '7 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  submit:
+    if: github.event_name != 'repository_dispatch' || github.event.client_payload.environment == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/indexnow.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+
+      - run: node scripts/indexnow.mjs
+        env:
+          SITE_URL: https://nyxo.app
+          INDEXNOW_KEY: 9b9c3a3aecc746f8e18a331c28792380
+
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
