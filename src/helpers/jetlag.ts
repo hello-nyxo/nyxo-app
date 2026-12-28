@@ -8,9 +8,12 @@ export type Trip = {
   arrivalDate: string
   /** How many days before arrival to start shifting (0-3) */
   daysBeforeShift: number
+  homeTimeZone?: string
   homeOffsetMinutes: number
   destOffsetMinutes: number
   createdAt: string
+  /** Take-off and landing instants, ISO. Older trips use an estimate. */
+  flight?: { departure: string; landing: string }
 }
 
 export type LightHint = 'morning-light' | 'evening-light' | 'none'
@@ -44,10 +47,7 @@ export const wrapMinutes = (minutes: number): number =>
  * UTC offset of an IANA time zone at a given instant, via Intl (no tz
  * database dependency — Hermes ships full Intl).
  */
-export const getOffsetMinutes = (
-  timeZone: string,
-  date: Date = new Date()
-): number => {
+export function zoneOffsetReader(timeZone: string) {
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hour12: false,
@@ -57,18 +57,24 @@ export const getOffsetMinutes = (
     hour: '2-digit',
     minute: '2-digit'
   })
-  const parts = formatter.formatToParts(date)
-  const part = (type: string) =>
-    Number(parts.find((p) => p.type === type)?.value)
-  const asUTC = Date.UTC(
-    part('year'),
-    part('month') - 1,
-    part('day'),
-    part('hour') % 24,
-    part('minute')
-  )
-  return Math.round((asUTC - date.valueOf()) / 60000)
+  return (time: number) => {
+    const parts = formatter.formatToParts(time)
+    const part = (type: string) =>
+      Number(parts.find((p) => p.type === type)?.value)
+    const asUTC = Date.UTC(
+      part('year'),
+      part('month') - 1,
+      part('day'),
+      part('hour') % 24,
+      part('minute')
+    )
+    // Intl output has minute precision. Drop the seconds from both instants.
+    return asUTC / 60000 - Math.floor(time / 60000)
+  }
 }
+
+export const getOffsetMinutes = (timeZone: string, date: Date = new Date()) =>
+  zoneOffsetReader(timeZone)(date.valueOf())
 
 /**
  * Normalized zone difference in minutes, positive = destination is ahead
@@ -88,7 +94,8 @@ export const zoneDelta = (
  * Build the day-by-day shift plan. Deterministic and explainable:
  * eastward advances bedtime up to 1 h/day, westward delays up to 1.5 h/day.
  * The walk starts `daysBeforeShift` days before arrival (home clock) and
- * continues at the destination until the full delta is absorbed.
+ * continues at the destination until the full delta is absorbed. The days
+ * before arrival count towards the shift.
  */
 export const buildShiftPlan = (
   trip: Trip,
@@ -111,7 +118,11 @@ export const buildShiftPlan = (
   const start = addDays(arrival, -trip.daysBeforeShift)
   const days: ShiftDay[] = []
 
-  for (let i = 0; i < trip.daysBeforeShift + shiftDaysNeeded; i += 1) {
+  for (
+    let i = 0;
+    i < Math.max(shiftDaysNeeded, trip.daysBeforeShift + 1);
+    i += 1
+  ) {
     const date = addDays(start, i)
     const shiftSoFar = Math.min(rate * (i + 1), totalShift)
     const beforeArrival = differenceInCalendarDays(date, arrival) < 0

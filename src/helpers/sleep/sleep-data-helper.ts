@@ -1,12 +1,11 @@
+import { nightKey, unionMinutes } from './consistency'
 import { Day, Night, Value } from '@typings/Sleepdata'
 import {
-  addHours,
+  format,
   isAfter,
   isBefore,
-  isWithinInterval,
   startOfDay,
   setMinutes,
-  subHours,
   roundToNearestMinutes,
   subMinutes,
   addMinutes,
@@ -156,22 +155,18 @@ export function calculateSocialJetlag(lastSevenDays: Day[]): {
  * @param {*} value value for filtering, e.g. INBED, ASLEEP
  */
 export function calculateTotalSleep(night: Night[], value: Value): number {
-  const filteredNightData = night?.filter((n: Night) => n.value === value)
-
-  const totalDuration = filteredNightData.reduce(
-    (acc, n) => acc + n.totalDuration,
-    0
+  return unionMinutes(
+    night
+      .filter((sample) => sample.value === value)
+      .map((sample) => ({
+        start: Date.parse(sample.startDate),
+        end: Date.parse(sample.endDate)
+      }))
   )
-
-  return totalDuration
 }
 
-// Used to match sleep samples to date
 export function matchDayAndNight(night: string, day: string): boolean {
-  const nightTime = new Date(night)
-  const nightStart = subHours(startOfDay(new Date(day)), 12)
-  const nightEnd = addHours(startOfDay(new Date(day)), 12)
-  return isWithinInterval(nightTime, { start: nightStart, end: nightEnd })
+  return nightKey(new Date(night)) === format(new Date(day), 'yyyy-MM-dd')
 }
 
 export const calculateEfficiency = (
@@ -182,10 +177,10 @@ export const calculateEfficiency = (
     !totalBedTime ||
     !totalSleepTime ||
     totalBedTime === 0 ||
-    totalSleepTime === 0
+    totalSleepTime > totalBedTime
   ) {
     return '-'
   }
 
-  return `${Math.round((totalBedTime / totalSleepTime) * 100)} %`
+  return `${Math.round((totalSleepTime / totalBedTime) * 100)} %`
 }

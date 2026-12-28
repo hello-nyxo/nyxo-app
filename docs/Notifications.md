@@ -1,26 +1,7 @@
-# Notifications in Nyxo
+# Evening reminders
 
-All notification processes will be rescheduled every 15 minutes by using react-native-background-fetch.
+Wind-down reminders are optional. Nyxo schedules seven upcoming dates locally after permission is granted. Each reminder uses the evening’s bedtime and wind-down interval. An active Pro travel plan can move those times.
 
-## Bedtime Window notification
+Opening the app, changing the schedule, trip or experiment, marking lights out and changes to Pro access refresh the queue. During a seven-evening experiment the reminder includes the chosen habit. Evenings already marked lights out are skipped. Turning reminders off clears pending local notifications. If Nyxo stays closed beyond those seven evenings, reopening it refreshes the schedule. The foreground minute timer updates the Live Activity independently.
 
-- User is notified 15 minutes before their bedtime window
-
-## Coaching Notifications
-
-- Notification for reminding a user has an ongoing lesson
-- notification for reminding a user has uncompleted lessons in the ongoing week
-
-**Other notes:**
-
-- The notification for reminding ongoing lesson applies to all lessons, which means if the user's ongoing week is week 1 but he/she is reading a lesson in week 3 and hasn't finished it yet, the app will fire a notification about that lesson.
-- The notification for reminding uncompleted lessons in the ongoing week will stop notify when users finish all lessons in the week.
-
-## Customer Support Notifications
-
-TODO
-
-## Important stuff
-
-- Android version needs specific icons for each type of notifications.
-- Must polish notifying texts so that they deliver meaningful and engaging messages.
+Physical-device checks should cover permission denial, switching reminders off, time-zone changes, daylight saving time, and travel plans ending or losing access. The website calendar download is a separate user-imported calendar event. The app cannot remove that event.

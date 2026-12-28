@@ -64,7 +64,20 @@ describe('analyzeSchedule', () => {
     expect(analyzeSchedule(nights(4, '22:50', '06:50'), NOW)).toBeUndefined()
   })
 
-  it('keeps the rhythm of someone who sleeps enough', () => {
+  it('skips naps and in-bed entries without recorded sleep', () => {
+    const records = nights(6, '22:52', '06:50')
+    records[0].asleepMinutes = 45
+    records[1].sleepStart = undefined
+    expect(analyzeSchedule(records, NOW)).toBeUndefined()
+  })
+
+  it('does not count sleep records that end in the future', () => {
+    const records = nights(6, '22:52', '06:50')
+    records[0].sleepEnd = addDays(NOW, 1).toISOString()
+    expect(analyzeSchedule(records, NOW)?.nightsTracked).toBe(5)
+  })
+
+  it('rounds a stable recorded schedule', () => {
     const analysis = analyzeSchedule(nights(6, '22:52', '06:50', 20), NOW)
     expect(analysis?.reason).toBe('keep')
     expect(formatMinutes(analysis!.recommendedBedtimeMinutes)).toBe('22:45')

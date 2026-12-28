@@ -52,6 +52,7 @@ describe('HealtKit helper', () => {
 
     expect(formatHKSample(sample)).toEqual({
       id: 'uuid-1',
+      stage: 'core',
       sourceId: 'com.apple.health',
       sourceName: 'Apple Watch',
       value: Value.Asleep,

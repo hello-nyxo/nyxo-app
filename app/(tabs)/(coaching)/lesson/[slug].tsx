@@ -1,5 +1,8 @@
+import { LockedFeature } from '@components/pro-offer'
+import { isFreeWeek } from '@helpers/access'
+import { usePro } from '@hooks/usePro'
 import { ScrollView } from 'react-native'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import styled from 'styled-components/native'
@@ -16,6 +19,7 @@ import TranslatedText from '@components/TranslatedText'
 
 const LessonScreen = () => {
   const router = useRouter()
+  const { isPro, loading } = usePro()
   const dispatch = useAppDispatch()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const completed = useAppSelector((state) => state.coaching.completedLessons)
@@ -23,7 +27,10 @@ const LessonScreen = () => {
   const found = slug ? getLesson(slug) : undefined
 
   if (!found) {
-    return <Screen />
+    return <Redirect href="/coaching" />
+  }
+  if (!isFreeWeek(found.week.order) && !isPro) {
+    return loading ? null : <LockedFeature context="course" />
   }
 
   const { lesson } = found

@@ -11,13 +11,17 @@
       "supportsTablet": true,
       "bundleIdentifier": "fi.nyxo.app",
       "infoPlist": {
-        "NSHealthShareUsageDescription": "Nyxo needs access to read your sleep data from Apple Health to track your sleep patterns.",
+        "NSHealthShareUsageDescription": "Nyxo reads sleep, heart rate, heart rate variability, wrist temperature, respiratory rate and exercise minutes to recap your night and compare sleep after active days on this device.",
         "NSHealthUpdateUsageDescription": "Nyxo needs access to save your sleep data to Apple Health.",
         "NSSupportsLiveActivities": true
       },
       "entitlements": {
         "com.apple.developer.healthkit": true,
-        "com.apple.developer.healthkit.background-delivery": true
+        "com.apple.developer.healthkit.background-delivery": true,
+        "com.apple.security.application-groups": [
+          "group.fi.nyxo.app"
+        ],
+        "com.apple.developer.family-controls": true
       },
       "associatedDomains": [
         "applinks:nyxo.app",
@@ -60,24 +64,37 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#ffffff",
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 200
+          "backgroundColor": "#17132d",
+          "ios": {
+            "image": "./assets/nyxo-portrait.png",
+            "resizeMode": "cover",
+            "enableFullScreenImage_legacy": true
+          },
+          "android": {
+            "image": "./assets/nyxo-moon.png",
+            "imageWidth": 136
+          }
         }
       ],
       "expo-asset",
+      "react-native-webgpu",
       "@kingstinct/react-native-healthkit",
       "@bacons/apple-targets",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Nyxo uses your approximate location to match the landscape to daylight where you are. It stays on this device.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false,
+          "isIosReducedAccuracyByDefault": true
+        }
+      ]
     ],
     "experiments": {
       "reactCompiler": true,
       "typedRoutes": true
-    },
-    "extra": {
-      "eas": {
-        "projectId": "your-project-id"
-      }
     }
   }
 }

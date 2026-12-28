@@ -1,4 +1,6 @@
 module.exports = {
   preset: 'jest-expo',
-  testPathIgnorePatterns: ['/node_modules/', '/src/legacy/']
+  // Immer's React Native export is ESM. Use its matching CJS build in Jest 30.
+  moduleNameMapper: { '^immer$': require.resolve('immer') },
+  testPathIgnorePatterns: ['/node_modules/']
 }

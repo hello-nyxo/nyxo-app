@@ -1,4 +1,6 @@
-import { matchDayAndNight } from '@helpers/sleep/sleep-data-helper'
+import { received } from './health'
+import { format } from 'date-fns'
+import { nightKey } from '@helpers/sleep/consistency'
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { RootState } from '@store/store'
 import { Night, Value } from '@typings/Sleepdata'
@@ -13,38 +15,27 @@ const initialState: State = []
 const nightsSlice = createSlice({
   name: 'nightsSlice',
   initialState,
+  extraReducers: (builder) => {
+    builder.addCase(received, (_, action) => action.payload.nights)
+  },
   reducers: {
-    addNights: (state, action: PayloadAction<Array<Night>>) => {
-      const nights: Night[] = []
-      state.forEach((night) => {
-        if (nights.find((n) => n.id === night.id)) {
-          return
-        }
-        nights.push(night)
-      })
-
-      action.payload.forEach((night) => {
-        if (nights.find((n) => n.id === night.id)) {
-          return
-        }
-        nights.push(night)
-      })
-      state.splice(0, state.length, ...nights)
-    }
+    replaceNights: (_state, action: PayloadAction<Night[]>) =>
+      Array.from(new Map(action.payload.map((n) => [n.id, n])).values())
   }
 })
 
-export const { addNights } = nightsSlice.actions
+export const { replaceNights } = nightsSlice.actions
 
 export default nightsSlice.reducer
 
 const getNights = (state: RootState) => state.nights
 
 export const getNightForSelectedDate = createSelector(
-  [getNights, getSelectedDate],
-  (nights, selectedDate) => {
-    return nights.filter((night) => {
-      return matchDayAndNight(night.startDate, selectedDate)
+  [getNights, getSelectedDate, (state: RootState) => state.calendar.historical],
+  (nights, selectedDate, historical) => {
+    const date = format(new Date(selectedDate), 'yyyy-MM-dd')
+    return (historical ?? nights).filter((night) => {
+      return (night.morningDate ?? nightKey(new Date(night.endDate))) === date
     })
   }
 )
@@ -71,4 +62,4 @@ export const getAsleepDuration = createSelector(
       )
 )
 
-export const getMonthOfNights = createSelector(getNights, (night) => night)
+export const getMonthOfNights = getNights

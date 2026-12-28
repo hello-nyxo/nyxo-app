@@ -1,5 +1,6 @@
 import {
   buildShiftPlan,
+  getOffsetMinutes,
   isPlanOver,
   planDayFor,
   planProgress,
@@ -44,8 +45,8 @@ describe('buildShiftPlan westward (delay)', () => {
   it('delays at up to 1.5h/day and covers the whole delta', () => {
     expect(plan.direction).toBe('delay')
     expect(plan.deltaMinutes).toBe(-600)
-    // 600 minutes at 90/day = 7 shift days + 2 pre-days
-    expect(plan.days.length).toBe(2 + 7)
+    // 600 minutes at 90/day = 7 days, two of them before arrival
+    expect(plan.days.length).toBe(7)
     expect(plan.days[plan.days.length - 1].shiftSoFarMinutes).toBe(600)
   })
 
@@ -77,7 +78,7 @@ describe('buildShiftPlan eastward (advance)', () => {
 
   it('advances at up to 1h/day', () => {
     expect(plan.direction).toBe('advance')
-    expect(plan.days.length).toBe(2 + 10)
+    expect(plan.days.length).toBe(10)
     expect(formatMinutes(plan.days[0].bedtimeMinutes)).toBe('21:30')
     expect(plan.days[0].lightHint).toBe('morning-light')
   })
@@ -112,7 +113,7 @@ describe('plan lookup', () => {
   it('reports progress', () => {
     expect(planProgress(plan, new Date('2026-09-09T15:00:00'))).toEqual({
       day: 2,
-      totalDays: 9
+      totalDays: 7
     })
   })
 
@@ -127,4 +128,13 @@ describe('wrapMinutes', () => {
     expect(wrapMinutes(-90)).toBe(22 * 60 + 30)
     expect(wrapMinutes(25 * 60)).toBe(60)
   })
+})
+
+it('keeps the same offset throughout a minute including half-hour zones', () => {
+  for (const second of ['00.000', '59.999']) {
+    const instant = new Date(`2026-12-20T12:23:${second}Z`)
+    expect(getOffsetMinutes('Asia/Bangkok', instant)).toBe(420)
+    expect(getOffsetMinutes('Asia/Kolkata', instant)).toBe(330)
+    expect(getOffsetMinutes('America/New_York', instant)).toBe(-300)
+  }
 })

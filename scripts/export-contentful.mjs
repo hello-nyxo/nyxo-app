@@ -11,7 +11,7 @@
  * src/data/coaching-content.json in the shape the app expects:
  *
  * {
- *   version: 1,
+ *   version: 2,
  *   weeks: [{ slug, order, title: {en,fi}, intro: {en,fi}, lessons: [{
  *     slug, title: {en,fi}, keywords, readingTimeMinutes, content: {en,fi}
  *   }] }]

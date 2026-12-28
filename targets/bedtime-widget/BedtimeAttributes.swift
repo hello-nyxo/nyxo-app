@@ -6,6 +6,8 @@ import Foundation
 struct BedtimeAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     var bedtime: Date
+    var wind: Date
+    var fi: Bool
     var phase: String
     var subtitle: String
   }

@@ -1,5 +1,5 @@
 import { Night, Value } from '@typings/Sleepdata'
-import { addHours, differenceInCalendarDays, format, parseISO } from 'date-fns'
+import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 
 const mean = (values: number[]): number =>
   values.reduce((sum, value) => sum + value, 0) / values.length
@@ -30,6 +30,19 @@ export type SleepNight = {
   asleepMinutes: number
 }
 
+// A recorded sleep interval is required for a sleep-based suggestion.
+// A short nap or an in-bed-only entry still belongs in the user's history.
+export const isRecordedSleepNight = (
+  night: SleepNight,
+  now: Date
+): night is SleepNight & { sleepStart: string; sleepEnd: string } =>
+  !!night.sleepStart &&
+  !!night.sleepEnd &&
+  night.asleepMinutes >= 120 &&
+  night.asleepMinutes <= 900 &&
+  new Date(night.sleepStart) < new Date(night.sleepEnd) &&
+  new Date(night.sleepEnd) <= now
+
 const MINUTES_PER_DAY = 24 * 60
 const NOON = 12 * 60
 
@@ -37,6 +50,18 @@ const NOON = 12 * 60
 export const minutesFromNoon = (date: Date): number => {
   const minutes = date.getHours() * 60 + date.getMinutes()
   return (minutes - NOON + MINUTES_PER_DAY) % MINUTES_PER_DAY
+}
+
+// A late wake belongs above 1440 on the previous-noon chart. Wrapping it
+// to the top of the plot would collapse the bar and skew mean wake time.
+export function nightAxis(time: string, morning: string) {
+  const d = new Date(time)
+  return (
+    NOON +
+    d.getHours() * 60 +
+    d.getMinutes() +
+    differenceInCalendarDays(d, parseISO(morning)) * MINUTES_PER_DAY
+  )
 }
 
 export const noonToClockMinutes = (minutesFromNoonValue: number): number =>
@@ -48,7 +73,7 @@ type Interval = { start: number; end: number }
  * Minutes covered by the union of intervals — overlaps count once, since
  * two sources (iPhone + Watch) often log the same span.
  */
-const unionMinutes = (intervals: Interval[]): number => {
+export const unionMinutes = (intervals: Interval[]): number => {
   if (intervals.length === 0) return 0
   const sorted = [...intervals].sort((a, b) => a.start - b.start)
   let total = 0
@@ -66,6 +91,10 @@ const unionMinutes = (intervals: Interval[]): number => {
   return Math.round(total / 60000)
 }
 
+// Use a local calendar boundary even when a daylight-saving change occurs.
+export const nightKey = (end: Date) =>
+  format(end.getHours() >= 12 ? addDays(end, 1) : end, 'yyyy-MM-dd')
+
 export const groupIntoSleepNights = (nights: Night[]): SleepNight[] => {
   type Draft = {
     start: Date
@@ -80,7 +109,7 @@ export const groupIntoSleepNights = (nights: Night[]): SleepNight[] => {
   for (const sample of nights) {
     const start = new Date(sample.startDate)
     const end = new Date(sample.endDate)
-    const key = format(addHours(end, 12), 'yyyy-MM-dd')
+    const key = sample.morningDate ?? nightKey(end)
     const draft = byNight.get(key) ?? {
       start,
       end,
@@ -116,7 +145,7 @@ export const groupIntoSleepNights = (nights: Night[]): SleepNight[] => {
 
 export type ConsistencyStats = {
   nightsTracked: number
-  /** Mean of asleep time (in-bed fallback per night), minutes */
+  /** Mean recorded sleep, minutes */
   avgDurationMinutes: number
   /** Clock minutes from midnight */
   avgBedtimeMinutes: number
@@ -141,16 +170,14 @@ export const computeConsistencyStats = (
   rangeDays: number,
   now: Date = new Date()
 ): ConsistencyStats | undefined => {
-  const inRange = nightsInRange(sleepNights, rangeDays, now)
+  const inRange = nightsInRange(sleepNights, rangeDays, now).filter(
+    (n) => n.asleepMinutes > 0
+  )
   if (inRange.length === 0) return undefined
 
-  const durations = inRange.map((night) =>
-    night.asleepMinutes > 0 ? night.asleepMinutes : night.inBedMinutes
-  )
-  const bedtimes = inRange.map((night) =>
-    minutesFromNoon(new Date(night.bedStart))
-  )
-  const wakes = inRange.map((night) => minutesFromNoon(new Date(night.bedEnd)))
+  const durations = inRange.map((night) => night.asleepMinutes)
+  const bedtimes = inRange.map((night) => nightAxis(night.bedStart, night.date))
+  const wakes = inRange.map((night) => nightAxis(night.bedEnd, night.date))
 
   return {
     nightsTracked: inRange.length,

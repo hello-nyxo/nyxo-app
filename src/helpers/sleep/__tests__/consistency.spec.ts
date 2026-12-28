@@ -1,5 +1,6 @@
 import { Night, Value } from '@typings/Sleepdata'
 import {
+  nightAxis,
   computeConsistencyStats,
   groupIntoSleepNights,
   nightsInRange
@@ -142,4 +143,35 @@ describe('computeConsistencyStats', () => {
   it('range filtering excludes older nights', () => {
     expect(nightsInRange(nights, 2, NOW)).toHaveLength(2)
   })
+})
+
+it('does not silently count time in bed as measured sleep', () => {
+  const rows = groupIntoSleepNights([
+    sample(
+      'bed',
+      '2026-08-31T22:00:00',
+      '2026-09-01T07:00:00',
+      Value.InBed,
+      540
+    ),
+    sample(
+      'sleep',
+      '2026-09-01T23:00:00',
+      '2026-09-02T06:00:00',
+      Value.Asleep,
+      420
+    )
+  ])
+  expect(computeConsistencyStats(rows, 7, NOW)).toMatchObject({
+    nightsTracked: 1,
+    avgDurationMinutes: 420
+  })
+})
+
+test('the trend continues through noon on a late morning', () => {
+  const morning = '2026-09-02'
+  expect(
+    nightAxis('2026-09-02T14:00:00', morning) -
+      nightAxis('2026-09-02T06:00:00', morning)
+  ).toBe(480)
 })

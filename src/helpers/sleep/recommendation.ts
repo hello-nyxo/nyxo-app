@@ -1,5 +1,6 @@
 import {
   computeConsistencyStats,
+  isRecordedSleepNight,
   nightsInRange,
   SleepNight
 } from './consistency'
@@ -9,8 +10,8 @@ export const ANALYSIS_DAYS = 30
 export const MIN_NIGHTS_FOR_ANALYSIS = 5
 /** Sleep length we steer short sleepers toward */
 export const TARGET_SLEEP_MINUTES = 7 * 60 + 30
-/** Below this a sleeper's own rhythm is kept as-is */
-const ENOUGH_SLEEP_MINUTES = 7 * 60
+/** At or above this duration, round the recorded schedule. */
+const KEEP_SCHEDULE_MINUTES = 7 * 60
 
 export type RegularityTier = 'regular' | 'fair' | 'irregular'
 
@@ -37,25 +38,24 @@ export const regularityTier = (minutes: number): RegularityTier =>
 /**
  * The onboarding reveal: what the last 30 nights say, and a schedule to
  * propose. Wake time anchors (life fixes it); bedtime keeps the user's own
- * rhythm when they already sleep enough, otherwise moves earlier to reach
- * the target length.
+ * rhythm above the cutoff. The alternative reserves 7 h 30 in bed.
  */
 export const analyzeSchedule = (
   sleepNights: SleepNight[],
   now: Date = new Date()
 ): ScheduleAnalysis | undefined => {
-  if (
-    nightsInRange(sleepNights, ANALYSIS_DAYS, now).length <
-    MIN_NIGHTS_FOR_ANALYSIS
-  ) {
+  const recorded = nightsInRange(sleepNights, ANALYSIS_DAYS, now).filter(
+    (night) => isRecordedSleepNight(night, now)
+  )
+  if (recorded.length < MIN_NIGHTS_FOR_ANALYSIS) {
     return undefined
   }
-  const stats = computeConsistencyStats(sleepNights, ANALYSIS_DAYS, now)
+  const stats = computeConsistencyStats(recorded, ANALYSIS_DAYS, now)
   if (!stats || stats.bedtimeRegularityMinutes === undefined) return undefined
 
   const wake = roundToQuarterHour(stats.avgWakeMinutes)
-  const enough = stats.avgDurationMinutes >= ENOUGH_SLEEP_MINUTES
-  const bedtime = enough
+  const keepSchedule = stats.avgDurationMinutes >= KEEP_SCHEDULE_MINUTES
+  const bedtime = keepSchedule
     ? roundToQuarterHour(stats.avgBedtimeMinutes)
     : (wake - TARGET_SLEEP_MINUTES + MINUTES_PER_DAY) % MINUTES_PER_DAY
 
@@ -68,6 +68,6 @@ export const analyzeSchedule = (
     tier: regularityTier(stats.bedtimeRegularityMinutes),
     recommendedBedtimeMinutes: bedtime,
     recommendedWakeMinutes: wake,
-    reason: enough ? 'keep' : 'extend'
+    reason: keepSchedule ? 'keep' : 'extend'
   }
 }

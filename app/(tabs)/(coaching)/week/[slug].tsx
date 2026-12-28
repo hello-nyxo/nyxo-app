@@ -1,5 +1,9 @@
+import { LockedFeature } from '@components/pro-offer'
+import { coachingLabel } from '@helpers/coachingLabel'
+import { isFreeWeek } from '@helpers/access'
+import { usePro } from '@hooks/usePro'
 import { ScrollView } from 'react-native'
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import styled, { useTheme } from 'styled-components/native'
 import translate, { getCurrentLocale } from '@config/i18n'
@@ -11,6 +15,7 @@ import SfIcon from '@components/SfIcon'
 
 const WeekScreen = () => {
   const router = useRouter()
+  const { isPro, loading } = usePro()
   const theme = useTheme()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const completed = useAppSelector((state) => state.coaching.completedLessons)
@@ -18,14 +23,17 @@ const WeekScreen = () => {
   const week = slug ? getWeek(slug) : undefined
 
   if (!week) {
-    return <Screen />
+    return <Redirect href="/coaching" />
+  }
+  if (!isFreeWeek(week.order) && !isPro) {
+    return loading ? null : <LockedFeature context="course" />
   }
 
   return (
     <Screen>
       <Stack.Screen
         options={{
-          title: translate('COACHING_WEEK_N', { week: week.order })
+          title: coachingLabel(week.order)
         }}
       />
       <ScrollView

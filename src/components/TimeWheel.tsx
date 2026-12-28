@@ -24,7 +24,7 @@ const TimeWheel: FC<Props> = ({ minutes, onChange }) => (
       minuteInterval={5}
       themeVariant="dark"
       is24Hour
-      onChange={(_, date) => {
+      onValueChange={(_, date) => {
         if (date) onChange(date.getHours() * 60 + date.getMinutes())
       }}
       style={{ height: 180, alignSelf: 'stretch' }}

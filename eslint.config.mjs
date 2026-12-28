@@ -97,7 +97,6 @@ export default [
       '.expo/',
       'dist/',
       'build/',
-      'src/legacy/',
       '*.config.js',
       'expo-env.d.ts',
       'scripts/',

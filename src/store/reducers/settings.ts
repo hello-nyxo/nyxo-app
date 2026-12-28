@@ -11,8 +11,11 @@ export type BedtimeSettings = {
 
 type State = BedtimeSettings & {
   healthKitEnabled: boolean
+  recapRequested?: boolean
   notificationsEnabled: boolean
   onboardingCompleted: boolean
+  /** Rounded to about 10 km. Valid only in the time zone it was read in. */
+  place?: { lat: number; lon: number; zone: string }
   /** Honored only in dev/simulator builds — see usePro */
   devProUnlocked: boolean
 }
@@ -42,9 +45,13 @@ const settingsSlice = createSlice({
     },
     setHealthKitEnabled: (state, action: PayloadAction<boolean>) => {
       state.healthKitEnabled = action.payload
+      state.recapRequested = action.payload
     },
     setNotificationsEnabled: (state, action: PayloadAction<boolean>) => {
       state.notificationsEnabled = action.payload
+    },
+    setPlace: (state, action: PayloadAction<State['place']>) => {
+      state.place = action.payload
     },
     completeOnboarding: (state) => {
       state.onboardingCompleted = true
@@ -61,6 +68,7 @@ export const {
   setWindDownMinutes,
   setHealthKitEnabled,
   setNotificationsEnabled,
+  setPlace,
   completeOnboarding,
   setDevProUnlocked
 } = settingsSlice.actions

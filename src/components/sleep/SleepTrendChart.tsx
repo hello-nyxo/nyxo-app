@@ -13,7 +13,7 @@ import { palette } from '@styles/themes'
 import { addDays, format, parseISO } from 'date-fns'
 import styled, { useTheme } from 'styled-components/native'
 import {
-  minutesFromNoon,
+  nightAxis,
   nightsInRange,
   noonToClockMinutes,
   SleepNight
@@ -59,7 +59,9 @@ const SleepTrendChart: FC<Props> = ({
   const plotHeight = CHART_HEIGHT - LABEL_HEIGHT
 
   const goalBedNoon = goalToNoon(goalBedtimeMinutes)
-  const goalWakeNoon = goalToNoon(goalWakeMinutes)
+  const goalWakeNoon =
+    goalToNoon(goalWakeMinutes) +
+    (goalToNoon(goalWakeMinutes) < goalBedNoon ? MINUTES_PER_DAY : 0)
 
   const { days, byDate, domainMin, domainMax } = useMemo(() => {
     const inRange = nightsInRange(nights, rangeDays)
@@ -72,8 +74,8 @@ const SleepTrendChart: FC<Props> = ({
     let min = Math.min(goalBedNoon, goalWakeNoon)
     let max = Math.max(goalBedNoon, goalWakeNoon)
     for (const night of inRange) {
-      min = Math.min(min, minutesFromNoon(new Date(night.bedStart)))
-      max = Math.max(max, minutesFromNoon(new Date(night.bedEnd)))
+      min = Math.min(min, nightAxis(night.bedStart, night.date))
+      max = Math.max(max, nightAxis(night.bedEnd, night.date))
     }
     return {
       days: dayList,
@@ -157,11 +159,11 @@ const SleepTrendChart: FC<Props> = ({
                 {night && (
                   <Rect
                     x={barX}
-                    y={y(minutesFromNoon(new Date(night.bedStart)))}
+                    y={y(nightAxis(night.bedStart, night.date))}
                     width={barWidth}
                     height={Math.max(
-                      y(minutesFromNoon(new Date(night.bedEnd))) -
-                        y(minutesFromNoon(new Date(night.bedStart))),
+                      y(nightAxis(night.bedEnd, night.date)) -
+                        y(nightAxis(night.bedStart, night.date)),
                       3
                     )}
                     rx={barWidth / 2.6}
@@ -172,11 +174,11 @@ const SleepTrendChart: FC<Props> = ({
                 {night?.sleepStart && night.sleepEnd && (
                   <Rect
                     x={barX + barWidth * 0.18}
-                    y={y(minutesFromNoon(new Date(night.sleepStart)))}
+                    y={y(nightAxis(night.sleepStart, night.date))}
                     width={barWidth * 0.64}
                     height={Math.max(
-                      y(minutesFromNoon(new Date(night.sleepEnd))) -
-                        y(minutesFromNoon(new Date(night.sleepStart))),
+                      y(nightAxis(night.sleepEnd, night.date)) -
+                        y(nightAxis(night.sleepStart, night.date)),
                       3
                     )}
                     rx={(barWidth * 0.64) / 2.6}

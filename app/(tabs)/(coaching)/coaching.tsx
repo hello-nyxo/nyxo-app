@@ -1,3 +1,6 @@
+import { CoachingRiver } from '@components/scenes/coaching-river'
+import { isFreeWeek } from '@helpers/access'
+import { coachingLabel } from '@helpers/coachingLabel'
 import { ScrollView } from 'react-native'
 import { useRouter } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -44,7 +47,7 @@ const CoachingScreen = () => {
   })()
 
   const openWeek = (slug: string, order: number) => {
-    if (order === 1) {
+    if (isFreeWeek(order)) {
       router.push({ pathname: '/week/[slug]', params: { slug } })
     } else {
       requirePro(() =>
@@ -56,7 +59,7 @@ const CoachingScreen = () => {
   const openLesson = (slug: string, weekOrder: number) => {
     const go = () =>
       router.push({ pathname: '/lesson/[slug]', params: { slug } })
-    if (weekOrder === 1) go()
+    if (isFreeWeek(weekOrder)) go()
     else requirePro(go)
   }
 
@@ -73,12 +76,16 @@ const CoachingScreen = () => {
               <UpNextLabel>COACHING_UP_NEXT</UpNextLabel>
               {upNext && (
                 <Pill
-                  label={translate('COACHING_WEEK_N', {
-                    week: upNext.week.order
-                  })}
-                  tone={upNext.week.order > 1 && !isPro ? 'amber' : 'violet'}
+                  label={coachingLabel(upNext.week.order)}
+                  tone={
+                    !isFreeWeek(upNext.week.order) && !isPro
+                      ? 'amber'
+                      : 'violet'
+                  }
                   icon={
-                    upNext.week.order > 1 && !isPro ? 'lock.fill' : undefined
+                    !isFreeWeek(upNext.week.order) && !isPro
+                      ? 'lock.fill'
+                      : undefined
                   }
                 />
               )}
@@ -128,7 +135,11 @@ const CoachingScreen = () => {
 
             {upNext && (
               <GradientButton
-                title="COACHING_CONTINUE"
+                title={
+                  !isFreeWeek(upNext.week.order) && !isPro
+                    ? 'COACHING_UNLOCK'
+                    : 'COACHING_CONTINUE'
+                }
                 icon="play.fill"
                 onPress={() =>
                   openLesson(upNext.lesson.slug, upNext.week.order)
@@ -139,11 +150,13 @@ const CoachingScreen = () => {
           </GradientBorderCard>
         </Animated.View>
 
+        <CoachingRiver />
+
         {weeks.map((week, index) => {
           const done = week.lessons.filter((lesson) =>
             completed.includes(lesson.slug)
           ).length
-          const locked = week.order > 1 && !isPro
+          const locked = !isFreeWeek(week.order) && !isPro
           return (
             <Animated.View
               key={week.slug}
@@ -174,9 +187,7 @@ const CoachingScreen = () => {
                   <WeekBody>
                     <WeekHeader>
                       <Pill
-                        label={translate('COACHING_WEEK_N', {
-                          week: week.order
-                        })}
+                        label={coachingLabel(week.order)}
                         tone={locked ? 'neutral' : 'violet'}
                       />
                       {locked ? (

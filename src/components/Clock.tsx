@@ -94,7 +94,7 @@ const Clock: FC = () => {
           <SleepTime
             y={y}
             x={x}
-            hasData={!!night}
+            hasData={inBedDuration > 0 || asleepDuration > 0}
             timeInBed={inBedDuration}
             timeAsleep={asleepDuration}
             sleepStart={sleepStart}

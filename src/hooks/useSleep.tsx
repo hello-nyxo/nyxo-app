@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Night, Value } from '@typings/Sleepdata'
 import {
   calculateTotalSleep,
@@ -6,7 +7,7 @@ import {
   calculateEfficiency
 } from '@helpers/sleep/sleep-data-helper'
 import { getNightForSelectedDate } from '@reducers/nights'
-import { selectBedtimeTarget } from '@selectors/bedtime'
+import { selectDisplayedTarget } from '@selectors/bedtime'
 import { useAppSelector } from './redux'
 
 type Hook = {
@@ -26,7 +27,8 @@ type Hook = {
 }
 
 const useSleep = (): Hook => {
-  const target = useAppSelector((state) => selectBedtimeTarget(state))
+  const [now] = useState(() => new Date())
+  const target = useAppSelector((state) => selectDisplayedTarget(state, now))
   const night = useAppSelector(getNightForSelectedDate)
 
   const inBedDuration = calculateTotalSleep(night, Value.InBed)

@@ -17,7 +17,7 @@ const persistConfig = {
   version: 2,
   storage: AsyncStorage,
   // calendar should reopen on today, not a stale day
-  blacklist: ['calendar']
+  blacklist: ['calendar', 'access', 'nights', 'health']
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

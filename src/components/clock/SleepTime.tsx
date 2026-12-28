@@ -47,7 +47,6 @@ const SleepTime: FC<Props> = ({
           textAnchor="middle"
           fontFamily="Montserrat-Medium"
           fontWeight="bold"
-          textLength="30"
           alignmentBaseline="central"
           fontSize="13">
           {translate('CLOCK_NO_DATA_SUBTITLE')}

@@ -1,3 +1,5 @@
+import { sleepPattern } from '@helpers/evening'
+import { patternText } from '@components/tonight/evening-ui'
 import { useEffect, useMemo, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { useRouter } from 'expo-router'
@@ -34,12 +36,6 @@ import { requestNotificationPermission } from '../src/services/notifications'
 
 type Step = 'welcome' | 'health' | 'reveal' | 'bedtime' | 'wake' | 'reminders'
 
-const TIER_KEY = {
-  regular: 'ONBOARDING.TIER_REGULAR',
-  fair: 'ONBOARDING.TIER_FAIR',
-  irregular: 'ONBOARDING.TIER_IRREGULAR'
-} as const
-
 /**
  * Paged onboarding. The reveal step only exists when HealthKit returned at
  * least five nights; accepting the recommendation skips the manual pickers.
@@ -59,6 +55,7 @@ const OnboardingScreen = () => {
   const [step, setStep] = useState<Step>('welcome')
   const [busy, setBusy] = useState(false)
   const [analysis, setAnalysis] = useState<ScheduleAnalysis | undefined>()
+  const [pattern, setPattern] = useState<ReturnType<typeof sleepPattern>>()
 
   const steps = useMemo<Step[]>(
     () => [
@@ -78,10 +75,8 @@ const OnboardingScreen = () => {
 
   const connectHealth = async () => {
     setBusy(true)
-    const granted = enabled || (await connect())
-    if (granted) {
-      await sync()
-    }
+    if (enabled) await sync()
+    else await connect()
     setBusy(false)
     // sync has dispatched into the store; analyse on the next render, once
     // rawNights reflects it.
@@ -90,7 +85,10 @@ const OnboardingScreen = () => {
 
   useEffect(() => {
     if (!pendingAnalysis) return
-    const found = analyzeSchedule(groupIntoSleepNights(rawNights))
+    const records = groupIntoSleepNights(rawNights)
+    const now = new Date()
+    const found = analyzeSchedule(records, now)
+    setPattern(sleepPattern(records, now))
     setAnalysis(found)
     if (found) {
       dispatch(setGoalBedtime(found.recommendedBedtimeMinutes))
@@ -109,9 +107,7 @@ const OnboardingScreen = () => {
 
   const finish = () => {
     dispatch(completeOnboarding())
-    router.replace('/(tabs)')
-    // Soft paywall moment: show once, skippable.
-    setTimeout(() => router.push('/paywall'), 400)
+    router.replace('/')
   }
 
   const goalDuration = minutesToHoursString(
@@ -205,7 +201,7 @@ const OnboardingScreen = () => {
                   })}
                 />
               </FactRow>
-              <TierNote>{TIER_KEY[analysis.tier]}</TierNote>
+              {pattern && <TimingNote>{patternText(pattern)}</TimingNote>}
               <Footnote>
                 {translate('ONBOARDING.BASED_ON', {
                   nights: analysis.nightsTracked
@@ -463,7 +459,7 @@ const FactRow = styled.View`
   gap: 8px;
 `
 
-const TierNote = styled(TranslatedText)`
+const TimingNote = styled.Text`
   margin-top: 14px;
   font-family: ${({ theme }) => theme.FONT_MEDIUM};
   font-size: 15px;
@@ -474,9 +470,9 @@ const TierNote = styled(TranslatedText)`
 const Footnote = styled.Text`
   margin-top: 10px;
   font-family: ${({ theme }) => theme.FONT_REGULAR};
-  font-size: 12px;
-  line-height: 17px;
-  color: ${({ theme }) => theme.TERTIARY_TEXT_COLOR};
+  font-size: 13px;
+  line-height: 18px;
+  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
 `
 
 const CardLabel = styled(TranslatedText)`

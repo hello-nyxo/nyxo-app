@@ -32,15 +32,11 @@ export function minutesToHoursString(
     return '-'
   }
 
-  const time = setMinutes(setHours(new Date(), 0), minutes)
-
-  if (longFormat) {
-    return `${format(time, 'h')} ${translate('Hours')} ${format(
-      time,
-      'mm'
-    )}min `
-  }
-  return `${format(time, 'h')} h ${format(time, 'mm')} min`
+  const hours = Math.floor(minutes / 60)
+  const remainder = String(minutes % 60).padStart(2, '0')
+  return longFormat
+    ? `${hours} ${translate('Hours')} ${remainder}min`
+    : `${hours} h ${remainder} min`
 }
 
 export function getTimeInString(minutes: number): string {

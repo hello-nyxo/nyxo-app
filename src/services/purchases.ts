@@ -1,4 +1,6 @@
 import { Platform } from 'react-native'
+import { hasReleaseCourse } from '../data/coaching'
+import { acceptsKey } from '@helpers/access'
 import CONFIG from '@config/Config'
 import type {
   CustomerInfo,
@@ -24,8 +26,17 @@ const getModule = (): PurchasesModule | undefined => {
 
 export const initPurchases = (): void => {
   const purchases = getModule()
-  if (!purchases || configured || !CONFIG.REVENUE_CAT) return
+  if (
+    !purchases ||
+    configured ||
+    !acceptsKey(CONFIG.REVENUE_CAT, Platform.OS, __DEV__, hasReleaseCourse)
+  )
+    return
   try {
+    if (__DEV__)
+      void purchases.setLogLevel(
+        require('react-native-purchases').LOG_LEVEL.DEBUG
+      )
     purchases.configure({ apiKey: CONFIG.REVENUE_CAT })
     configured = true
   } catch (error) {
@@ -36,11 +47,7 @@ export const initPurchases = (): void => {
 export const isPurchasesConfigured = (): boolean => configured
 
 export const isProEntitled = (info: CustomerInfo | undefined): boolean => {
-  if (!info) return false
-  return (
-    CONFIG.PRO_ENTITLEMENT_KEY in info.entitlements.active ||
-    CONFIG.LEGACY_ENTITLEMENT_KEY in info.entitlements.active
-  )
+  return !!info?.entitlements.active[CONFIG.PRO_ENTITLEMENT_KEY]
 }
 
 export const getCustomerInfo = async (): Promise<CustomerInfo | undefined> => {
@@ -79,9 +86,7 @@ export const purchasePackage = async (
       error != null &&
       'userCancelled' in error &&
       (error as { userCancelled?: boolean }).userCancelled
-    if (!cancelled) {
-      console.warn('Purchase failed', error)
-    }
+    if (!cancelled) throw error
     return undefined
   }
 }

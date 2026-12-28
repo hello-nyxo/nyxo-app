@@ -1,25 +1,40 @@
+import { MorningHome } from '@components/sleep/morning'
+import {
+  Door,
+  Tap,
+  words,
+  ui,
+  span,
+  patternText
+} from '@components/tonight/evening-ui'
+import { useReview } from '@hooks/useReview'
+import { markBedtime } from '@reducers/evenings'
+import { minutesLeft, wakeFor, dayKey } from '@helpers/evening'
 import { useEffect, useMemo, useState } from 'react'
-import { ScrollView } from 'react-native'
-import { Link, useRouter } from 'expo-router'
-import { LinearGradient } from 'expo-linear-gradient'
+import { Alert, ScrollView, Text, View } from 'react-native'
+import { Link, Stack, useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import styled from 'styled-components/native'
-import { differenceInMinutes, parseISO } from 'date-fns'
+import { parseISO } from 'date-fns'
 import translate, { localizedFormat } from '@config/i18n'
 import { useAppDispatch, useAppSelector } from '@hooks/redux'
 import { getMonthOfNights } from '@reducers/nights'
 import { setSelectedDay } from '@reducers/calendar'
-import { selectBedtimeTarget } from '@selectors/bedtime'
+import { useEvening } from '@hooks/useEvening'
+import { usePlaceUpdates } from '@hooks/usePlace'
+import { goalDurationMinutes } from '@helpers/sleep/streak'
+import { minutesToHoursString } from '@helpers/time'
+import { formatMinutes } from '@helpers/sleep/habitual'
 import { getPhase } from '@helpers/bedtime'
 import { groupIntoSleepNights } from '@helpers/sleep/consistency'
 import { computeStreak, summarizeRecentDays } from '@helpers/sleep/streak'
-import { palette } from '@styles/themes'
+import { fonts, palette } from '@styles/themes'
 import AmbientBackground from '@components/AmbientBackground'
 import GlassCard from '@components/GlassCard'
 import GradientButton from '@components/GradientButton'
-import { OrbitalOrnament } from '@components/art/LineArt'
-import ConnectHealthKitCard from '@components/sleep/ConnectHealthKitCard'
+import NightSky, { useShore } from '@components/tonight/night-sky'
+import { RoutineCard } from '@components/tonight/routine-card'
 import StreakBadge from '@components/tonight/StreakBadge'
 import WeekStrip from '@components/tonight/WeekStrip'
 import SfIcon from '@components/SfIcon'
@@ -38,24 +53,54 @@ const selectionTap = () => {
 const TonightScreen = () => {
   const dispatch = useAppDispatch()
   const router = useRouter()
-  const [now, setNow] = useState(() => new Date())
-  const target = useAppSelector((state) => selectBedtimeTarget(state, now))
+  const shore = useShore()
+  usePlaceUpdates()
+  const { now, target, evening } = useEvening()
+  const {
+    week: report,
+    pattern,
+    checks,
+    experiment,
+    day
+  } = useReview(evening, now)
+  const key = dayKey(evening)
+  const check = checks[key]
   const nights = useAppSelector(getMonthOfNights)
   const goalBedtime = useAppSelector(
     (state) => state.settings.goalBedtimeMinutes
   )
   const goalWake = useAppSelector((state) => state.settings.goalWakeMinutes)
+  const wake = target.trip
+    ? (target.bedtime.getHours() * 60 +
+        target.bedtime.getMinutes() +
+        goalDurationMinutes(goalBedtime, goalWake)) %
+      1440
+    : goalWake
+  const wakeLabel = formatMinutes(wake)
+  const windowMinutes = Math.max(
+    0,
+    Math.round((+wakeFor(target.bedtime, wake) - +target.bedtime) / 60000)
+  )
   const [windDownStarted, setWindDownStarted] = useState(false)
 
   useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 30 * 1000)
-    hasActiveActivity().then(setWindDownStarted)
-    return () => clearInterval(interval)
-  }, [])
+    void hasActiveActivity().then(setWindDownStarted)
+  }, [now])
 
   const phase = getPhase(target, now)
   const overtime = phase === 'overtime'
-  const minutesToBed = differenceInMinutes(target.bedtime, now)
+  const minutesToBed = minutesLeft(target.bedtime, now)
+  const budget = minutesLeft(target.windDownStart, now)
+  const mark = () => {
+    selectionTap()
+    dispatch(
+      markBedtime({
+        key,
+        check: check ? undefined : { at: Date.now(), goal: +target.bedtime }
+      })
+    )
+    if (!check) void stopNow()
+  }
   const bedtimeLabel = localizedFormat(target.bedtime, 'HH:mm')
 
   const sleepNights = useMemo(() => groupIntoSleepNights(nights), [nights])
@@ -72,10 +117,11 @@ const TonightScreen = () => {
     selectionTap()
     const started = await startWindDownNow(target)
     setWindDownStarted(started)
+    if (!started) Alert.alert(translate('RITUAL.activity'))
   }
 
   const stopNow = async () => {
-    await stopWindDown()
+    await stopWindDown(target)
     setWindDownStarted(false)
   }
 
@@ -84,60 +130,129 @@ const TonightScreen = () => {
     router.push({ pathname: '/night/[date]', params: { date } })
   }
 
+  const morning =
+    process.env.EXPO_OS === 'ios' && now.getHours() >= 4 && now.getHours() < 13
+  // In the morning last night leads, so the countdown moves below the recap.
+  const time = (
+    <>
+      <HeroLabel>
+        {check
+          ? 'EVENING.saved'
+          : overtime
+            ? 'BEDTIME.PAST'
+            : budget
+              ? 'EVENING.available'
+              : 'EVENING.untilBed'}
+      </HeroLabel>
+      <HeroTime
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}>
+        {check
+          ? localizedFormat(new Date(check.at), 'HH:mm')
+          : overtime
+            ? bedtimeLabel
+            : span(budget || minutesToBed)}
+      </HeroTime>
+      <HeroBody>
+        {check
+          ? words('loggedAt', {
+              time: localizedFormat(new Date(check.goal), 'HH:mm')
+            })
+          : overtime
+            ? translate('RITUAL.late', {
+                minutes: Math.floor((+now - +target.bedtime) / 60000)
+              })
+            : words('bedBy', {
+                time: bedtimeLabel
+              })}
+      </HeroBody>
+    </>
+  )
   return (
     <Screen>
+      <Stack.Screen
+        options={{
+          title: translate(morning ? 'MORNING.title' : 'TAB.TONIGHT')
+        }}
+      />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 32 }}>
-        <TopRow>
-          <DateLine>{localizedFormat(now, 'cccc dd MMMM')}</DateLine>
-          <StreakBadge nights={streak} />
-        </TopRow>
+        <View>
+          <NightSky now={now} chip={56} />
+          <TopRow pointerEvents="box-none">
+            <DateLine pointerEvents="none">
+              {localizedFormat(evening, 'cccc d MMMM')}
+            </DateLine>
+            <Link href="/schedule" asChild>
+              <ChangeButton
+                style={curve}
+                hitSlop={8}
+                accessibilityRole="button">
+                <SfIcon name="slider.horizontal.3" size={14} tint="#f4f1ff" />
+                <ChangeText>SCHEDULE.CHANGE</ChangeText>
+              </ChangeButton>
+            </Link>
+          </TopRow>
+          {!morning && (
+            <View pointerEvents="none" style={{ marginTop: 20 }}>
+              {time}
+            </View>
+          )}
+          <View pointerEvents="none" style={{ height: shore }} />
+        </View>
 
-        <ConnectHealthKitCard />
-
-        <Animated.View entering={FadeInDown.duration(420).springify()}>
-          <HeroCard
-            style={curve}
-            colors={
-              overtime ? palette.heroOvertimeGradient : palette.heroGradient
-            }
-            locations={[0, 0.55, 1]}
-            start={{ x: 0.1, y: 0 }}
-            end={{ x: 0.9, y: 1 }}>
-            <Ornament pointerEvents="none">
-              <OrbitalOrnament size={220} opacity={overtime ? 0.35 : 0.6} />
-            </Ornament>
-            <HeroTopRow>
-              <SfIcon
-                name={overtime ? 'moon.fill' : 'moon.stars.fill'}
-                size={18}
-                tint={overtime ? '#FF9DBA' : '#C9BFFF'}
-              />
-              <HeroLabel>
-                {overtime ? 'BEDTIME.PAST' : 'BEDTIME.TONIGHT'}
-              </HeroLabel>
-              <Link href="/schedule" asChild>
-                <ChangeButton style={curve} hitSlop={8}>
-                  <SfIcon name="pencil" size={11} tint="#C9BFFF" />
-                  <ChangeText>SCHEDULE.CHANGE</ChangeText>
-                </ChangeButton>
-              </Link>
-            </HeroTopRow>
-            <HeroTime>{bedtimeLabel}</HeroTime>
-            <HeroBody>
-              {overtime
-                ? translate('BEDTIME.OVERTIME_BODY', {
-                    minutes: Math.abs(minutesToBed)
-                  })
-                : translate('BEDTIME.COUNTDOWN_BODY', {
-                    hours: Math.floor(Math.max(minutesToBed, 0) / 60),
-                    minutes: Math.max(minutesToBed, 0) % 60
-                  })}
-            </HeroBody>
+        {morning && <MorningHome now={now} />}
+        <View style={{ paddingVertical: 6 }}>
+          {morning && <View style={{ marginBottom: 20 }}>{time}</View>}
+          <View>
+            <TopRow>
+              {[
+                [
+                  'moon.stars.fill',
+                  'wind',
+                  localizedFormat(target.windDownStart, 'HH:mm')
+                ],
+                [
+                  'bed.double.fill',
+                  'window',
+                  minutesToHoursString(windowMinutes)
+                ],
+                ['sunrise.fill', 'wake', wakeLabel]
+              ].map(([icon, key, time]) => (
+                <View
+                  key={key}
+                  style={{ alignItems: 'center', gap: 5, flex: 1 }}>
+                  <SfIcon
+                    name={icon}
+                    tint={key === 'wake' ? '#ffcf98' : '#bcb3ff'}
+                    size={18}
+                  />
+                  <Text
+                    style={{
+                      color: '#afa9ca',
+                      fontFamily: fonts.medium,
+                      fontSize: 12,
+                      textAlign: 'center'
+                    }}>
+                    {translate('RITUAL.' + key)}
+                  </Text>
+                  <Text
+                    style={{
+                      color: palette.text,
+                      fontFamily: fonts.bold,
+                      fontSize: 16,
+                      fontVariant: ['tabular-nums']
+                    }}>
+                    {time}
+                  </Text>
+                </View>
+              ))}
+            </TopRow>
             {target.trip && (
               <TripChip style={curve}>
-                <SfIcon name="airplane" size={11} tint="#C9BFFF" />
+                <SfIcon name="airplane" size={13} tint="#C9BFFF" />
                 <TripChipText>
                   {translate('JETLAG.ACTIVITY_SUBTITLE', {
                     day: target.trip.day,
@@ -147,35 +262,68 @@ const TonightScreen = () => {
                 </TripChipText>
               </TripChip>
             )}
-            {!overtime &&
-              (windDownStarted || phase === 'winddown' ? (
+            {!check &&
+              !overtime &&
+              (windDownStarted || minutesToBed <= 480) && (
                 <GradientButton
-                  title="BEDTIME.STOP_WINDDOWN"
+                  title={windDownStarted ? 'EVENING.unpin' : 'EVENING.pin'}
                   variant="ghost"
-                  onPress={stopNow}
-                  style={{ marginTop: 20 }}
-                />
-              ) : (
-                <GradientButton
-                  title="BEDTIME.START_WINDDOWN"
                   icon="moon.zzz.fill"
-                  onPress={startNow}
-                  style={{ marginTop: 20 }}
+                  onPress={windDownStarted ? stopNow : startNow}
+                  style={{ marginTop: 18 }}
                 />
-              ))}
-          </HeroCard>
-        </Animated.View>
+              )}
+          </View>
+        </View>
 
-        <Animated.View
-          entering={FadeInDown.duration(420).delay(70).springify()}>
-          <GlassCard>
-            <CardLabel>WEEK_STRIP.TITLE</CardLabel>
-            <StripWrap>
-              <WeekStrip days={week} onSelectDay={openNight} />
-            </StripWrap>
-            <Hint>WEEK_STRIP.HINT</Hint>
-          </GlassCard>
-        </Animated.View>
+        <RoutineCard evening={evening} />
+        {(check || minutesToBed <= 360) && (
+          <Tap
+            soft
+            label={words(check ? 'undo' : 'lightsOut')}
+            onPress={mark}
+          />
+        )}
+        <View style={ui.tile}>
+          <Door
+            title={
+              day && experiment ? words('day', { n: day }) : words('review')
+            }
+            hint={
+              day && experiment
+                ? translate('RITUAL.' + experiment.habit)
+                : pattern
+                  ? patternText(pattern)
+                  : report.marked
+                    ? words('week', { n: report.marked })
+                    : words('intro')
+            }
+            icon="calendar.badge.clock"
+            onPress={() => router.push('/review')}
+          />
+          <View style={{ height: 1, backgroundColor: '#342d50' }} />
+          <Door
+            title={words('quiet')}
+            hint={words('pause')}
+            icon="moon.circle"
+            onPress={() => router.push('/quiet')}
+          />
+        </View>
+        {sleepNights.length > 0 && (
+          <Animated.View
+            entering={FadeInDown.duration(420).delay(70).springify()}>
+            <GlassCard>
+              <TopRow>
+                <CardLabel>WEEK_STRIP.TITLE</CardLabel>
+                <StreakBadge nights={streak} />
+              </TopRow>
+              <StripWrap>
+                <WeekStrip days={week} onSelectDay={openNight} />
+              </StripWrap>
+              <Hint>WEEK_STRIP.HINT</Hint>
+            </GlassCard>
+          </Animated.View>
+        )}
 
         <Animated.View
           entering={FadeInDown.duration(420).delay(140).springify()}>
@@ -231,7 +379,7 @@ const TopRow = styled.View`
 const DateLine = styled.Text`
   font-family: ${({ theme }) => theme.FONT_MEDIUM};
   font-size: 15px;
-  color: ${({ theme }) => theme.SECONDARY_TEXT_COLOR};
+  color: rgba(244, 241, 255, 0.86);
 `
 
 const JetlagPressable = styled.TouchableOpacity``
@@ -277,29 +425,9 @@ const Hint = styled(TranslatedText)`
   color: ${({ theme }) => theme.TERTIARY_TEXT_COLOR};
 `
 
-const HeroCard = styled(LinearGradient)`
-  padding: 22px 20px;
-  border-radius: 24px;
-  border: 1px solid rgba(178, 160, 255, 0.2);
-  overflow: hidden;
-  box-shadow: 0px 14px 34px rgba(60, 30, 140, 0.35);
-`
-
-const Ornament = styled.View`
-  position: absolute;
-  top: -40px;
-  right: -60px;
-`
-
-const HeroTopRow = styled.View`
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-`
-
 const HeroLabel = styled(TranslatedText)`
   font-family: ${({ theme }) => theme.FONT_MEDIUM};
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: rgba(244, 241, 255, 0.72);
@@ -308,7 +436,8 @@ const HeroLabel = styled(TranslatedText)`
 const HeroTime = styled.Text`
   margin-top: 6px;
   font-family: ${({ theme }) => theme.FONT_BOLD};
-  font-size: 64px;
+  font-size: 54px;
+  width: 61%;
   font-variant: tabular-nums;
   letter-spacing: -1.5px;
   color: ${({ theme }) => theme.PRIMARY_TEXT_COLOR};
@@ -317,9 +446,9 @@ const HeroTime = styled.Text`
 const HeroBody = styled.Text`
   margin-top: 2px;
   font-family: ${({ theme }) => theme.FONT_REGULAR};
-  font-size: 15px;
-  line-height: 21px;
-  color: rgba(244, 241, 255, 0.72);
+  font-size: 13px;
+  line-height: 18px;
+  color: #f8f6ff;
 `
 
 const TripChip = styled.View`
@@ -344,9 +473,9 @@ const ChangeButton = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 8px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(178, 160, 255, 0.25);
+  background-color: rgba(23, 19, 45, 0.5);
 `
 
 const ChangeText = styled(TranslatedText)`

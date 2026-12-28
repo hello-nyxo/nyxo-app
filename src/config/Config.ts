@@ -8,7 +8,7 @@ const getEnvVar = (key: string, fallback = ''): string => {
 
 export const CONFIG = {
   SENTRY_DSN: getEnvVar('SENTRY_DSN'),
-  REVENUE_CAT: getEnvVar('REVENUE_CAT'),
+  REVENUE_CAT: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '',
 
   PRIVACY_LINK: 'https://nyxo.app/privacy/',
   TERMS_LINK: 'https://nyxo.app/terms/',
@@ -18,9 +18,6 @@ export const CONFIG = {
   MANAGE_ANDROID:
     'https://play.google.com/store/account/subscriptions?package=fi.nyxo.app',
 
-  // Legacy purchasers hold this entitlement; new subscriptions grant "pro".
-  // Gate premium features on either one.
-  LEGACY_ENTITLEMENT_KEY: 'Nyxo Coaching',
   PRO_ENTITLEMENT_KEY: 'pro'
 }
 

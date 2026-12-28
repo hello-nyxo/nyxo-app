@@ -43,6 +43,9 @@ export const formatHKSample = (sample: HKSleepSample): Night => {
     sourceId: sample.sourceRevision?.source?.bundleIdentifier ?? 'unknown',
     sourceName: sample.sourceRevision?.source?.name ?? 'Health',
     value: sleepAnalysisValueToValue(sample.value),
+    stage: ([undefined, 'asleep', 'awake', 'core', 'deep', 'rem'] as const)[
+      sample.value
+    ],
     startDate,
     endDate,
     totalDuration: getNightDuration(startDate, endDate)

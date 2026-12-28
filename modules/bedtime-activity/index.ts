@@ -1,14 +1,26 @@
+import { getCurrentLocale } from '@config/i18n'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 
 type NativeBedtimeActivity = {
+  syncWidgets: (pairs: number[], fi: boolean) => Promise<void>
+  blocking: (
+    action: string,
+    bed: number,
+    length: number,
+    fi: boolean
+  ) => Promise<string>
   areActivitiesEnabled: () => boolean
   startActivity: (
     bedtimeEpochMs: number,
+    windEpochMs: number,
+    fi: boolean,
     phase: string,
     subtitle: string
   ) => Promise<boolean>
   updateActivity: (
     bedtimeEpochMs: number,
+    windEpochMs: number,
+    fi: boolean,
     phase: string,
     subtitle: string
   ) => Promise<void>
@@ -33,6 +45,7 @@ export const areActivitiesEnabled = (): boolean => {
 
 export const startActivity = async (
   bedtime: Date,
+  wind: Date,
   phase: string,
   subtitle: string
 ): Promise<boolean> => {
@@ -43,6 +56,8 @@ export const startActivity = async (
   try {
     const started = await native.startActivity(
       bedtime.valueOf(),
+      wind.valueOf(),
+      getCurrentLocale() === 'fi',
       phase,
       subtitle
     )
@@ -55,11 +70,18 @@ export const startActivity = async (
 
 export const updateActivity = async (
   bedtime: Date,
+  wind: Date,
   phase: string,
   subtitle: string
 ): Promise<void> => {
   try {
-    await native?.updateActivity(bedtime.valueOf(), phase, subtitle)
+    await native?.updateActivity(
+      bedtime.valueOf(),
+      wind.valueOf(),
+      getCurrentLocale() === 'fi',
+      phase,
+      subtitle
+    )
   } catch {
     // ignore
   }
@@ -78,5 +100,31 @@ export const hasActiveActivity = async (): Promise<boolean> => {
     return (await native?.hasActiveActivity()) ?? false
   } catch {
     return false
+  }
+}
+
+export async function publishEvenings(pairs: number[]) {
+  try {
+    await native?.syncWidgets(pairs, getCurrentLocale() === 'fi')
+  } catch {
+    return
+  }
+}
+export async function manageBlocking(
+  action: 'choose' | 'sync' | 'disable',
+  bed: number,
+  length: number
+) {
+  try {
+    return (
+      (await native?.blocking(
+        action,
+        bed,
+        length,
+        getCurrentLocale() === 'fi'
+      )) ?? 'unsupported'
+    )
+  } catch {
+    return 'failed'
   }
 }

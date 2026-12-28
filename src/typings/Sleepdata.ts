@@ -46,7 +46,11 @@ export interface HealthKitSleepResponse {
   endDate: string
 }
 
+export type SleepStage = 'awake' | 'rem' | 'core' | 'deep' | 'asleep'
+
 export type Night = {
+  stage?: SleepStage
+  morningDate?: string
   id: string
   source?: string
   sourceId: string

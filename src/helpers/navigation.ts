@@ -18,7 +18,6 @@ export const largeTitleScreenOptions = (): StackScreenOptions => ({
   headerLargeTitleShadowVisible: false,
   headerLargeStyle: { backgroundColor: 'transparent' },
   headerLargeTitle: true,
-  headerBlurEffect: 'systemUltraThinMaterialDark',
   headerBackButtonDisplayMode: 'minimal',
   headerTintColor: palette.violet,
   headerLargeTitleStyle: {

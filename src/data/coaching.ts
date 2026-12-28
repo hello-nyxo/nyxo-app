@@ -1,5 +1,5 @@
-import { RichTextDocument } from '@components/coaching/RichTextContent'
-import content from './coaching-content.json'
+import type { RichTextDocument } from '@components/coaching/RichTextContent'
+import content from './coaching.sample'
 
 type Localized<T> = { en: T; fi: T }
 
@@ -48,7 +48,18 @@ export type CoachingWeek = {
   lessons: Lesson[]
 }
 
-const weeks = (content as unknown as { weeks: CoachingWeek[] }).weeks
+const weeks = content.weeks
+
+// A store build with missing editorial content must never initiate billing.
+export const hasReleaseCourse =
+  weeks.length === 5 &&
+  weeks.every(
+    (week, i) =>
+      week.order === i + 1 &&
+      week.lessons.length > 0 &&
+      week.lessons.every((lesson) => !lesson.slug.startsWith('demo-'))
+  ) &&
+  weeks.reduce((count, week) => count + week.lessons.length, 0) >= 38
 
 export const getWeeks = (): CoachingWeek[] =>
   [...weeks].sort((a, b) => a.order - b.order)

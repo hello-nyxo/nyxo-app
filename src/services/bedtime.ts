@@ -19,6 +19,7 @@ export const subtitleFor = (target: BedtimeTarget): string => {
 // Set when the user starts wind-down manually before the window opens, so
 // the periodic sync doesn't immediately end their activity.
 let manualWindDownUntil: Date | undefined
+let dismissedBedtime: number | undefined
 
 /**
  * Bring the Live Activity in line with the current phase. Called on app
@@ -29,10 +30,18 @@ export const syncBedtimeActivity = async (
   target: BedtimeTarget,
   now: Date = new Date()
 ): Promise<void> => {
+  if (dismissedBedtime === target.bedtime.valueOf() || now >= target.bedtime) {
+    await endActivity()
+    return
+  }
   let phase = getPhase(target, now)
 
   if (phase === 'day') {
-    if (manualWindDownUntil && now < manualWindDownUntil) {
+    if (
+      manualWindDownUntil &&
+      +manualWindDownUntil === +target.bedtime &&
+      now < manualWindDownUntil
+    ) {
       phase = 'winddown'
     } else {
       manualWindDownUntil = undefined
@@ -43,9 +52,9 @@ export const syncBedtimeActivity = async (
 
   const subtitle = subtitleFor(target)
   if (await hasActiveActivity()) {
-    await updateActivity(target.bedtime, phase, subtitle)
+    await updateActivity(target.bedtime, target.windDownStart, phase, subtitle)
   } else {
-    await startActivity(target.bedtime, phase, subtitle)
+    await startActivity(target.bedtime, target.windDownStart, phase, subtitle)
   }
 }
 
@@ -53,8 +62,10 @@ export const syncBedtimeActivity = async (
 export const startWindDownNow = async (
   target: BedtimeTarget
 ): Promise<boolean> => {
+  dismissedBedtime = undefined
   const started = await startActivity(
     target.bedtime,
+    target.windDownStart,
     'winddown',
     subtitleFor(target)
   )
@@ -64,7 +75,8 @@ export const startWindDownNow = async (
   return started
 }
 
-export const stopWindDown = async (): Promise<void> => {
+export const stopWindDown = async (target: BedtimeTarget): Promise<void> => {
+  dismissedBedtime = target.bedtime.valueOf()
   manualWindDownUntil = undefined
   await endActivity()
 }

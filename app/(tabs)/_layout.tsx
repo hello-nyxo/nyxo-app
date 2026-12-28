@@ -1,4 +1,4 @@
-import { NativeTabs } from 'expo-router/unstable-native-tabs'
+import { NativeTabs } from 'expo-router/native-tabs'
 import { Redirect } from 'expo-router'
 import translate from '@config/i18n'
 import { useAppSelector } from '@hooks/redux'

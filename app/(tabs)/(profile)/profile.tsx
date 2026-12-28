@@ -1,4 +1,4 @@
-import { Linking, ScrollView, Switch } from 'react-native'
+import { Alert, Linking, ScrollView, Switch } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as Application from 'expo-application'
 import styled, { useTheme } from 'styled-components/native'
@@ -87,19 +87,23 @@ const ProfileScreen = () => {
         contentContainerStyle={{ padding: 16, gap: 6, paddingBottom: 32 }}>
         <SectionTitle>PROFILE_SECTION.DATA</SectionTitle>
         <GlassCard style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
-          <Row>
+          <Row
+            onPress={async () => {
+              if (!(await connect()))
+                Alert.alert(
+                  translate('CONNECT_HEALTH_FAILED_TITLE'),
+                  translate('CONNECT_HEALTH_FAILED_BODY')
+                )
+              else
+                Alert.alert(
+                  translate('PROFILE_SECTION.HEALTH'),
+                  translate('MORNING.access')
+                )
+            }}>
             <RowLabel>PROFILE_SECTION.HEALTH</RowLabel>
-            {healthKitEnabled ? (
-              <SfIcon
-                name="checkmark.circle.fill"
-                size={20}
-                tint={palette.success}
-              />
-            ) : (
-              <RowAction onPress={connect}>
-                <RowActionText>PROFILE_SECTION.CONNECT</RowActionText>
-              </RowAction>
-            )}
+            <RowActionText>
+              {healthKitEnabled ? 'MORNING.update' : 'PROFILE_SECTION.CONNECT'}
+            </RowActionText>
           </Row>
           <Divider />
           <Row>
@@ -109,6 +113,21 @@ const ProfileScreen = () => {
               value={notificationsEnabled}
               onValueChange={toggleNotifications}
             />
+          </Row>
+          <Divider />
+          <Row onPress={() => router.push('/data')}>
+            <RowLabel>DATA.title</RowLabel>
+            <SfIcon name="externaldrive" size={20} tint={theme.accent} />
+          </Row>
+          <Divider />
+          <Row onPress={() => router.push('/coach-report')}>
+            <RowLabel>COACH_REPORT.title</RowLabel>
+            <SfIcon name="square.and.arrow.up" size={20} tint={theme.accent} />
+          </Row>
+          <Divider />
+          <Row onPress={() => router.push('/quiet')}>
+            <RowLabel>EVENING.quiet</RowLabel>
+            <SfIcon name="moon.circle" size={20} tint={theme.accent} />
           </Row>
           {isTestBuild && healthKitEnabled && (
             <>
@@ -212,9 +231,8 @@ const RowLabel = styled(TranslatedText)`
   color: ${({ theme }) => theme.PRIMARY_TEXT_COLOR};
 `
 
-const RowAction = styled.TouchableOpacity``
-
 const RowActionText = styled(TranslatedText)`
+  flex-shrink: 1;
   font-family: ${({ theme }) => theme.FONT_MEDIUM};
   font-size: 14px;
   color: #b9aeff;
