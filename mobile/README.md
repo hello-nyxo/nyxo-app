@@ -58,4 +58,4 @@ Before a device release, configure the approved Apple team and capabilities for 
 
 ## Licence
 
-The [GPL-3.0 licence](LICENSE.md) covers the app code. The proprietary coaching programme is supplied separately and is excluded from the public repository.
+The [GPL-3.0 licence](../LICENSE.md) covers the app code. The proprietary coaching programme is supplied separately and is excluded from the public repository.
