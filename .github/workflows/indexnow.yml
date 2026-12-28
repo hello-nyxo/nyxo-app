@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/indexnow.mjs
+          sparse-checkout: website/scripts/indexnow.mjs
           sparse-checkout-cone-mode: false
 
       - uses: actions/cache/restore@v4
@@ -34,7 +34,7 @@ jobs:
           key: indexnow-${{ github.run_id }}
           restore-keys: indexnow-
 
-      - run: node scripts/indexnow.mjs
+      - run: node website/scripts/indexnow.mjs
         env:
           SITE_URL: https://nyxo.app
           INDEXNOW_KEY: 9b9c3a3aecc746f8e18a331c28792380
