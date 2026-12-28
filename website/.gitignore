@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Build
+build/
+dist/
+
+# Environment
+.env
+.env*
+.secrets
+
+# OS
+.DS_Store
+
+# IDE
+.idea
+.vscode
+
+# MCP config (contains local paths and token references)
+.mcp.json
+
+# Logs
+*.log
+
+# Cache
+.cache/
+.eslintcache
+.vercel
+
+# Local Codex config (can hold tokens)
+.codex/
+
+*.tsbuildinfo
+*.p8
+*.pem
+*.key
+**/coaching-content.json
+**/coaching/content.json
+*.p12
+*service-account*.json
