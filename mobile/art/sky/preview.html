@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evening light · Nyxo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100e21;color:#f5f0ff;display:grid;min-height:100svh;place-items:center;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{width:min(96vw,128vh,1220px);padding:24px 2vw}
+header,footer,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}strong{font-size:26px;letter-spacing:-1px}
+.switch{background:#242038;padding:4px;border-radius:40px;gap:1px}
+button{color:#d9d3ef;background:none;border:0;padding:10px 19px;border-radius:40px;font:inherit;cursor:pointer}
+[aria-pressed=true]{color:#25213d;background:#e6dcff}
+canvas{width:100%;aspect-ratio:360/204;display:block;touch-action:pan-y;cursor:grab;border-radius:min(3vw,34px);background:#262040}
+canvas:active{cursor:grabbing}
+footer{color:#b9b1d1;margin-top:18px;line-height:1.55}
+p{margin:0}input{width:28%;accent-color:#eec58d;cursor:ew-resize}
+:focus-visible{outline:2px solid #ffc98c;outline-offset:3px}
+@media(max-width:600px){footer{flex-direction:column;text-align:center;font-size:14px}input{width:85%;margin:12px}button{padding:9px 15px;font-size:14px}}
+</style>
+<main>
+<header><strong>Nyxo</strong><div class="switch"><button aria-pressed="true">Dusk</button><button aria-pressed="false">Starlight</button></div></header>
+<canvas tabindex="0" role="button" aria-label="Toggle starlight over the lake" aria-describedby="hint"></canvas>
+<footer><p id="hint">Drag to look around. Tap the moon to change the light.</p><input type="range" min="-100" max="100" step="1" value="0" aria-label="Camera angle"></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'), slider=document.querySelector('input'), buttons=[...document.querySelectorAll('button')]
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:true})
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+if(!gl) {document.querySelector('#hint').textContent='Open in a browser with WebGL 2 enabled.'; throw Error('WebGL 2 required')}
+const program=gl.createProgram()
+function shader(type,source){
+  const s=gl.createShader(type)
+  gl.shaderSource(s,source)
+  gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(program,s)
+}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 position;
+layout(location=1) in vec4 dusk;
+layout(location=2) in vec4 night;
+uniform vec3 controls;
+out vec4 pigment;
+void main(){
+  float pan=controls.x,light=controls.y,travel=controls.z;
+  float a=pan*.115;
+  vec3 p=position;
+  int kind=int(dusk.w);
+  vec3 color=mix(dusk.rgb,night.rgb,light)/255.;
+  if(kind==3){
+    vec2 r=p.xz-vec2(281.,-140.);
+    float t=pan*1.03;
+    p.x=281.+cos(t)*r.x+sin(t)*r.y;
+    p.z=-140.-sin(t)*r.x+cos(t)*r.y;
+    p.y-=19.*light*travel;
+  }
+  if(kind==2)color*=1.+.24*sin(p.x*7.+light*6.+pan*3.)*abs(pan);
+  if(kind==6)p.x+=sin(p.y*1.6+pan*3.+light*4.)*1.2*travel;
+  float x=cos(a)*(p.x-180.)+sin(a)*p.z;
+  float z=cos(a)*p.z-sin(a)*(p.x-180.);
+  gl_Position=vec4(x/180.,1.-p.y/102.,-z/300.,1.);
+  pigment=vec4(color,p.y);
+}`)
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec4 pigment;
+out vec4 finalColor;
+void main(){finalColor=vec4(mix(pigment.rgb,vec3(23.,19.,45.)/255.,smoothstep(183.,204.,pigment.w)),1.);}`)
+gl.linkProgram(program)
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+gl.useProgram(program)
+const binary=Uint8Array.from(atob('MESH_PAYLOAD'),ch=>ch.charCodeAt(0))
+const header=new DataView(binary.buffer)
+const count=header.getUint32(8,true), offset=12+header.getUint32(4,true)*20
+function buffer(type,values){
+  gl.bindBuffer(type,gl.createBuffer())
+  gl.bufferData(type,values,gl.STATIC_DRAW)
+}
+buffer(gl.ARRAY_BUFFER,binary.subarray(12,offset))
+buffer(gl.ELEMENT_ARRAY_BUFFER,binary.subarray(offset))
+gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0)
+gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,20,12)
+gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,false,20,16)
+for(let i=0;i<3;i++)gl.enableVertexAttribArray(i)
+gl.enable(gl.DEPTH_TEST)
+gl.depthFunc(gl.LEQUAL)
+const controls=gl.getUniformLocation(program,'controls')
+let pan=0,light=0,target=0,frame,drag=null,settling=false,last=0,velocity=0
+function render(){
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.uniform3f(controls,pan,light,reduce.matches?0:1)
+  gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0)
+}
+function resize(){
+  canvas.width=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,3))
+  canvas.height=Math.round(canvas.width*204/360)
+  gl.viewport(0,0,canvas.width,canvas.height)
+  render()
+}
+function run(now){
+  const dt=Math.max(.001,Math.min(.032,(now-last)/1000))
+  last=now
+  if(settling){
+    velocity+=(-240*pan-25*velocity)*dt
+    pan+=velocity*dt
+    if(Math.abs(pan)<.001&&Math.abs(velocity)<.01){pan=velocity=0;settling=false}
+    slider.value=100*pan
+  }
+  light+=(target-light)*(1-Math.exp(-11*dt))
+  if(reduce.matches||Math.abs(light-target)<.003)light=target
+  render()
+  frame=settling||light!==target?requestAnimationFrame(run):0
+}
+function start(){if(!frame){last=performance.now();frame=requestAnimationFrame(run)}}
+function change(next){
+  target=next
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===target)))
+  start()
+}
+function motion(){
+  slider.hidden=reduce.matches
+  document.querySelector('#hint').textContent=(reduce.matches?'':'Drag to look around. ')+'Tap the moon to change the light.'
+  if(reduce.matches){pan=velocity=0;settling=false;slider.value=0}
+  start()
+}
+buttons.forEach((b,i)=>b.onclick=()=>change(i))
+slider.oninput=()=>{settling=false;pan=slider.value/100;render()}
+canvas.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  canvas.setPointerCapture(e.pointerId)
+  settling=false
+  drag={x:e.clientX,y:e.clientY,origin:pan,id:e.pointerId,moved:false}
+}
+canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  const dx=e.clientX-drag.x
+  if(Math.abs(dx)+Math.abs(e.clientY-drag.y)>6)drag.moved=true
+  if(!drag.moved||reduce.matches)return
+  pan=Math.min(1,Math.max(-1,drag.origin+dx/(canvas.clientWidth*.3)))
+  slider.value=pan*100
+  render()
+}
+canvas.onpointercancel=canvas.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return
+  if(!drag.moved&&e.type==='pointerup')change(1-target)
+  else {velocity=0;settling=true;start()}
+  drag=null
+}
+canvas.onkeydown=e=>{
+  if([' ','Enter'].includes(e.key)){e.preventDefault();change(1-target)}
+}
+window.addEventListener('resize',resize)
+reduce.addEventListener('change',motion)
+resize();motion()
+</script></html>

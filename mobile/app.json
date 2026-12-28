@@ -1,0 +1,100 @@
+{
+  "expo": {
+    "name": "Nyxo",
+    "slug": "nyxo",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "nyxo",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "fi.nyxo.app",
+      "infoPlist": {
+        "NSHealthShareUsageDescription": "Nyxo reads sleep, heart rate, heart rate variability, wrist temperature, respiratory rate and exercise minutes to recap your night and compare sleep after active days on this device.",
+        "NSHealthUpdateUsageDescription": "Nyxo needs access to save your sleep data to Apple Health.",
+        "NSSupportsLiveActivities": true
+      },
+      "entitlements": {
+        "com.apple.developer.healthkit": true,
+        "com.apple.developer.healthkit.background-delivery": true,
+        "com.apple.security.application-groups": [
+          "group.fi.nyxo.app"
+        ],
+        "com.apple.developer.family-controls": true
+      },
+      "associatedDomains": [
+        "applinks:nyxo.app",
+        "applinks:get.nyxo.fi"
+      ]
+    },
+    "android": {
+      "package": "fi.nyxo.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "predictiveBackGestureEnabled": true,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "nyxo.app"
+            },
+            {
+              "scheme": "https",
+              "host": "get.nyxo.fi"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#17132d",
+          "ios": {
+            "image": "./assets/nyxo-portrait.png",
+            "resizeMode": "cover",
+            "enableFullScreenImage_legacy": true
+          },
+          "android": {
+            "image": "./assets/nyxo-moon.png",
+            "imageWidth": 136
+          }
+        }
+      ],
+      "expo-asset",
+      "react-native-webgpu",
+      "@kingstinct/react-native-healthkit",
+      "@bacons/apple-targets",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Nyxo uses your approximate location to match the landscape to daylight where you are. It stays on this device.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false,
+          "isIosReducedAccuracyByDefault": true
+        }
+      ]
+    ],
+    "experiments": {
+      "reactCompiler": true,
+      "typedRoutes": true
+    }
+  }
+}
